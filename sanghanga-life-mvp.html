@@ -312,7 +312,7 @@
           <!-- Limit Price Input (hidden in market mode) -->
           <div id="limit-price-wrap" class="hidden">
             <label class="text-[11px] text-gray-400 block mb-1">목표 체결가 (원화 환산 기준)</label>
-            <input id="input-limit-price" type="number" min="10" step="1" class="w-full bg-bg border border-border rounded-lg px-3 py-1.5 text-sm text-white tabular-nums focus:outline-none focus:border-indigo-500" />
+            <input id="input-limit-price" type="text" inputmode="decimal" class="w-full bg-bg border border-border rounded-lg px-3 py-1.5 text-sm text-white tabular-nums focus:outline-none focus:border-indigo-500" />
           </div>
 
           <!-- Leverage & Margin Controls (shown in MARGIN mode) -->
@@ -356,7 +356,7 @@
               <span id="order-est-total" class="tabular-nums text-gray-300">예상 금액: 0원</span>
             </div>
             <div class="flex gap-2">
-              <input id="input-qty" type="number" min="1" value="1" class="w-full bg-bg border border-border rounded-lg px-3 py-1.5 text-sm text-white tabular-nums focus:outline-none focus:border-indigo-500" />
+              <input id="input-qty" type="text" inputmode="decimal" value="1" class="w-full bg-bg border border-border rounded-lg px-3 py-1.5 text-sm text-white tabular-nums focus:outline-none focus:border-indigo-500" />
             </div>
             <div class="flex items-center justify-between mt-2 gap-1.5">
               <div id="qty-basis-wrap" class="flex rounded bg-bg p-0.5 border border-border text-[10px] font-bold shrink-0">
@@ -550,12 +550,10 @@
           </div>
           <div class="flex flex-wrap items-center gap-1.5">
             <input id="re-search" type="text" placeholder="지역·농장·광물 검색..." class="flex-1 min-w-[110px] bg-bg border border-border rounded-lg px-2 py-1 text-[11px] text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500" />
-            <div class="flex flex-wrap gap-1" id="re-batch-group">
-              <button data-rebatch="1" class="re-batch-btn px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">100평</button>
-              <button data-rebatch="5" class="re-batch-btn px-1.5 py-0.5 rounded bg-card text-gray-300 border border-border text-[10px] font-bold">500평</button>
-              <button data-rebatch="10" class="re-batch-btn px-1.5 py-0.5 rounded bg-card text-gray-300 border border-border text-[10px] font-bold">1,000평</button>
-              <button data-rebatch="50" class="re-batch-btn px-1.5 py-0.5 rounded bg-card text-gray-300 border border-border text-[10px] font-bold">5,000평</button>
-              <button data-rebatch="MAX" class="re-batch-btn px-1.5 py-0.5 rounded bg-card text-amber-300 border border-border text-[10px] font-bold">최대</button>
+            <div class="flex items-center gap-1" id="re-qty-group">
+              <span id="re-qty-unit-label" class="text-[10px] text-gray-400 whitespace-nowrap">×100평</span>
+              <input id="re-qty-input" type="text" inputmode="decimal" value="1" placeholder="수량 입력" class="w-24 bg-bg border border-border rounded-lg px-2 py-1 text-[11px] text-white text-right tabular-nums placeholder-gray-500 focus:outline-none focus:border-emerald-500" />
+              <button id="re-qty-max-btn" type="button" class="px-2 py-1 rounded-lg bg-card hover:bg-amber-900/40 text-amber-300 border border-border text-[10px] font-bold transition whitespace-nowrap">최대</button>
             </div>
           </div>
         </div>
@@ -616,20 +614,23 @@
         <div class="p-3 border-b border-border bg-fuchsia-950/20 shrink-0 space-y-2">
           <div class="flex items-center justify-between text-xs gap-2 flex-wrap">
             <span class="font-bold text-fuchsia-300">🛸 초호화 라이프스타일 상점</span>
-            <span class="text-gray-400 text-[11px]">보유: <strong id="shop-owned-count" class="text-white">버프 0/9 · 우주 0/16 · 게이트 0/16</strong></span>
+            <span class="text-gray-400 text-[11px]">보유: <strong id="shop-owned-count" class="text-white">버프 0/9 · 우주 0/16 · 게이트 0/16 · 다크 0/25</strong></span>
           </div>
-          <div id="flex-stats-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10.5px] bg-bg/70 border border-fuchsia-500/25 rounded-lg px-2.5 py-1.5">
+          <div id="flex-stats-bar" class="grid grid-cols-3 gap-1.5 text-[10.5px] bg-bg/70 border border-fuchsia-500/25 rounded-lg px-2.5 py-1.5">
             <div><span class="text-gray-400">🧬 나이</span> <strong id="flex-bio-age" class="text-emerald-300 tabular-nums">30세</strong></div>
             <div><span class="text-gray-400">🚀 우주</span> <strong id="flex-cosmic-stage" class="text-sky-300 tabular-nums">0/16단계</strong></div>
             <div><span class="text-gray-400">⚔️ 헌터</span> <strong id="flex-gate-stage" class="text-rose-300 tabular-nums">0/16단계</strong></div>
-            <div class="sm:text-right"><span class="text-gray-400">💸 플렉스</span> <strong id="flex-total-spent" class="text-amber-300 tabular-nums">0원</strong></div>
+            <div><span class="text-gray-400">🌑 다크</span> <strong id="flex-dark-stage" class="text-purple-300 tabular-nums">0/25단계</strong></div>
+            <div><span class="text-gray-400">💋 이달 유흥</span> <strong id="flex-night-monthly" class="text-pink-300 tabular-nums">0회</strong></div>
+            <div class="text-right"><span class="text-gray-400">💸 플렉스</span> <strong id="flex-total-spent" class="text-amber-300 tabular-nums">0원</strong></div>
           </div>
-          <div class="grid grid-cols-3 sm:grid-cols-5 gap-1 text-[10px] font-bold">
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-1 text-[10px] font-bold">
             <button data-shoptab="BUFFS" class="shop-subtab-btn py-1.5 rounded-lg bg-fuchsia-600 text-white transition">✨ 고유·특별</button>
             <button data-shoptab="NIGHT" class="shop-subtab-btn py-1.5 rounded-lg bg-card text-pink-300 hover:text-white border border-border transition">💋 유흥·향락</button>
             <button data-shoptab="FLEX" class="shop-subtab-btn py-1.5 rounded-lg bg-card text-amber-300 hover:text-white border border-border transition">💎 명품·수집</button>
             <button data-shoptab="COSMIC" class="shop-subtab-btn py-1.5 rounded-lg bg-card text-sky-300 hover:text-white border border-border transition">🚀 우주 정복</button>
             <button data-shoptab="GATE" class="shop-subtab-btn py-1.5 rounded-lg bg-card text-rose-300 hover:text-white border border-border transition">⚔️ 게이트·헌터</button>
+            <button data-shoptab="DARK" class="shop-subtab-btn py-1.5 rounded-lg bg-card text-purple-300 hover:text-white border border-border transition">🌑 다크 판타지</button>
           </div>
         </div>
         <div class="flex-1 min-h-0 overflow-y-auto p-3 pb-6 space-y-2" id="shop-items-list">
@@ -1293,6 +1294,9 @@
         flash: 'up',
         isIpo: true,
         ipoDay: state.day,
+        peakPrice: basePrice,
+        deficitMonths: 0,
+        delistReason: null,
         delistWarning: false
       };
     }
@@ -2347,6 +2351,9 @@
           corpCash: initCorpCash,
           synergyBonus: 0,
           mergedCount: 0,
+          peakPrice: Math.max(price, ...history),
+          deficitMonths: 0,
+          delistReason: null,
           prevPrice: history[history.length - 2] || price,
           history,
           flash: null
@@ -2357,6 +2364,7 @@
         day: 1,
         date: new Date(2026, 0, 2),
         cash: INITIAL_CASH,
+        cashDust: 0,
         macro: { rate: 3.25, fx },
         sectors: Object.fromEntries(Object.entries(SECTORS).map(([k, v], idx) => [k, {
           ...v,
@@ -2400,12 +2408,14 @@
         shopTab: 'BUFFS',
         cosmicStage: 0,
         gateStage: 0,
+        darkStage: 0,
         cosmicRaidDay: 0,
         gateRaidDay: 0,
+        darkRaidDay: 0,
         gambleTab: 'DICE',
         gachaMedals: [],
         gachaHistory: [],
-        flexStats: { bioAge: 30, totalSpent: 0, counts: {} },
+        flexStats: { bioAge: 30, totalSpent: 0, counts: {}, nightMonthlyCount: 0, nightMonthlyCounts: {} },
         reTab: 'CITY',
         realEstate: G20_LAND_TEMPLATES.map(l => {
           const defaultCrops = { farm_smart: 'ag6', farm_hanwoo: 'ag11', farm_coffee: 'ag4', farm_grain: 'ag2', farm_wine: 'ag10', farm_orbital: 'ag23' };
@@ -2527,6 +2537,32 @@
       const y = d.getFullYear();
       const m = String(d.getMonth() + 1).padStart(2, '0');
       return `${y}년 ${m}월`;
+    }
+
+    function getAvailCash() {
+      return state.cash + (Number.isFinite(state.cashDust) ? state.cashDust : 0);
+    }
+
+    function parseQtyInput(val) {
+      const cleaned = String(val ?? '').replace(/,/g, '').trim();
+      if (!cleaned) return 0;
+      const num = Number(cleaned);
+      return Number.isFinite(num) && num > 0 ? Math.floor(num) : 0;
+    }
+
+    function adjustCash(delta) {
+      if (!Number.isFinite(delta) || delta === 0) return;
+      if (!Number.isFinite(state.cashDust)) state.cashDust = 0;
+      const totalDelta = delta + state.cashDust;
+      const nextCash = Math.min(1e250, Math.max(0, Math.round(state.cash + totalDelta)));
+      if (nextCash === state.cash && state.cash < 1e250) {
+        state.cashDust = totalDelta;
+      } else {
+        const applied = nextCash - state.cash;
+        state.cash = nextCash;
+        const rem = totalDelta - applied;
+        state.cashDust = (state.cash >= 1e250 && delta > 0) ? 0 : (Math.abs(rem) < Math.abs(totalDelta) ? rem : 0);
+      }
     }
 
     function getStock(id) {
@@ -2691,6 +2727,69 @@
     ];
 
     const NIGHTLIFE_ITEMS = [
+      {
+        id: 'flex_night_motel_vip', icon: '🍸', category: 'NIGHT',
+        name: '이태원 루프탑 칵테일 & 부티크 호텔 원나잇', price: 180000,
+        desc: '이태원 루프탑 바에서 도수 높은 시그니처 칵테일로 분위기를 달군 뒤, 인근 부티크 호텔 욕조 객실로 자리를 옮겨 거침없고 화끈한 원나잇 섹스를 즐깁니다.',
+        toasts: [
+          '🍸 칵테일 몇 잔에 무장해제된 그녀의 붉은 입술… 부티크 호텔 침대 위에서 밤새 거친 숨결을 나눴습니다!',
+          '🍸 네온사인이 비치는 욕조 안에서 시작된 뜨거운 스킨십, 가성비 따윈 잊게 만드는 아찔한 밤이었습니다.'
+        ]
+      },
+      {
+        id: 'flex_night_karaoke', icon: '🎤', category: 'NIGHT',
+        name: '청담 프라이빗 가라오케 심야 풀코스', price: 450000,
+        desc: '방음 완벽한 청담동 지하 프라이빗 가라오케 룸에서 숏팬츠 차림의 매니저들과 양주를 기울이며, 어두운 소파 구석에서 은밀한 스킨십과 야릇한 유흥을 만끽합니다.',
+        toasts: [
+          '🎤 마이크 대신 허리를 감아오는 손길… 조명 꺼진 가라오케 소파에서 아슬아슬한 선을 넘었습니다!',
+          '🎤 템버린 소리에 묻힌 얕은 신음과 독한 양주 향기, 새벽까지 이어진 짜릿한 심야 유흥이었습니다.'
+        ]
+      },
+      {
+        id: 'flex_night_massage', icon: '💆', category: 'NIGHT',
+        name: '강남 시크릿 아로마 스파 VIP 밀실 코스', price: 850000,
+        desc: '회원제 예약으로만 운영되는 강남 프라이빗 스파 1인실에서 실오라기 하나 걸치지 않은 전신 오일 마사지를 받으며, 은밀한 터치와 함께 극강의 쾌락을 맛봅니다.',
+        toasts: [
+          '💆 따뜻한 아로마 오일이 온몸을 타고 흐르며 시작된 노골적인 손길… 이성이 녹아내리는 밀실 스파였습니다!',
+          '💆 촛불 향기 가득한 VIP 룸에서 마사지사의 숨결이 귓가에 닿는 순간, 온몸의 긴장이 쾌감으로 폭발했습니다.'
+        ]
+      },
+      {
+        id: 'flex_night_lounge', icon: '🥂', category: 'NIGHT',
+        name: '압구정 시크릿 라운지 샴페인 & 애프터', price: 1400000,
+        desc: '압구정 골목 안쪽 비밀 라운지에서 모엣 샹동 바틀을 터뜨려 시선을 독차지한 뒤, 마음에 든 글래머 파티걸과 곧장 인근 레지던스 스위트룸으로 애프터를 떠납니다.',
+        toasts: [
+          '🥂 샴페인 거품처럼 달아오른 라운지의 시선! 레지던스 문이 잠기자마자 거침없이 옷을 벗겨냈습니다!',
+          '🥂 하이힐만 남긴 채 침대 위로 무너진 파티걸과 아침 해가 뜰 때까지 지칠 줄 모르고 뒤엉켰습니다.'
+        ]
+      },
+      {
+        id: 'flex_night_club_table', icon: '🪩', category: 'NIGHT',
+        name: '강남 하이엔드 클럽 메인 테이블 & VIP 애프터', price: 2200000,
+        desc: '강남 대형 클럽 스테이지 바로 옆 메인 테이블에 샴페인 바틀을 줄 세워놓고, 란제리 룩의 클러버들과 부비부비하다가 새벽 호텔 애프터로 직행합니다.',
+        toasts: [
+          '🪩 터지는 폭죽과 샴페인 세례 속에 몰려든 클러버들! 그중 가장 대담한 그녀를 데리고 호텔로 직행했습니다!',
+          '🪩 쿵쾅거리는 베이스에 맞춰 밀착하던 몸짓이 그대로 침대 위 격정적인 정사로 이어진 광란의 밤이었습니다.'
+        ]
+      },
+      {
+        id: 'flex_night_glamping', icon: '⛺', category: 'NIGHT',
+        name: '가평 프라이빗 풀빌라 글램핑 1박 밀회', price: 3100000,
+        desc: '인적 드문 가평 산속 독채 풀빌라 글램핑장에서 바비큐와 와인에 취한 채, 야외 온수 스파와 킹베드를 오가며 타인의 시선 없이 자유로운 1박 섹스를 즐깁니다.',
+        toasts: [
+          '⛺ 쏟아지는 별빛 아래 야외 스파에서 나눈 뜨거운 입맞춤… 텐트 안 침대가 새벽까지 흔들렸습니다!',
+          '⛺ 와인에 붉게 물든 그녀의 맨살과 모닥불 열기, 도심을 벗어나 마음껏 탐닉한 1박 밀회였습니다.'
+        ]
+      },
+      {
+        id: 'flex_night_tenpro_1st', icon: '🍾', category: 'NIGHT',
+        name: '논현동 시크릿 하이퍼블릭 에이스 1차 독점', price: 4200000,
+        desc: '논현동 고급 하이퍼블릭 룸에서 에이스 파트너를 독점 초이스해 무릎 위에 앉혀 술잔을 기울이고, 1차부터 아찔한 밀착 스킨십과 2차 암묵적 합의까지 한 번에 끝냅니다.',
+        toasts: [
+          '🍾 룸 안의 은은한 조명 아래 대담하게 파고드는 손길… 1차부터 이성을 잃게 만드는 에이스의 유혹이었습니다!',
+          '🍾 양주 병이 비워질수록 노골적으로 변하는 그녀의 눈빛, 500만 원 언더에서 누릴 수 있는 최상급 밤이었습니다.'
+        ]
+      },
       {
         id: 'flex_room_after', icon: '🥃', category: 'NIGHT',
         name: '강남 하이엔드 멤버십 룸 2차', price: 5000000,
@@ -2971,7 +3070,12 @@
       { id: 'flex_museum',          icon: '🏛️', category: 'COLLECTION', name: '개인 르네상스 미술관·왕실 보석관', price: 50000000000000,      desc: '유럽 왕실 보석과 르네상스 걸작을 모은 전용 미술관을 건립합니다.' },
       { id: 'flex_archipelago',     icon: '🏝️', category: 'COLLECTION', name: '남태평양 군도 통째로 매입',       price: 200000000000000,     desc: '에메랄드빛 산호섬 12개로 이루어진 독립 군도를 소유합니다.' },
       { id: 'flex_cruiser',         icon: '🚀', category: 'COLLECTION', name: '성간 호화 유람선 진수',           price: 1000000000000000,    desc: '은하계 투어용 초호화 유람선 함대를 보유합니다.' },
-      { id: 'flex_star_system',     icon: '🌟', category: 'COLLECTION', name: '다이슨 링 기념 순금 성좌 조형물', price: 5000000000000000,    desc: '항성 궤도에 띄우는 행성 크기 순금 예술 조형물을 소유합니다.' }
+      { id: 'flex_star_system',       icon: '🌟', category: 'COLLECTION', name: '다이슨 링 기념 순금 성좌 조형물', price: 5000000000000000,          desc: '항성 궤도에 띄우는 행성 크기 순금 예술 조형물을 소유합니다.' },
+      { id: 'flex_exoplanet',         icon: '🪐', category: 'COLLECTION', name: '테라포밍 개인 휴양 행성',         price: 50000000000000000,         desc: '은하 외곽의 에메랄드 바다 행성 하나를 통째로 개인 별장으로 등기합니다.' },
+      { id: 'flex_blackhole_vault',   icon: '🕳️', category: 'COLLECTION', name: '이벤트 호라이즌 시공 금고',       price: 500000000000000000,        desc: '미니 블랙홀의 중력 렌즈로 보석을 가둔 영원 불멸의 시공 금고를 소장합니다.' },
+      { id: 'flex_nebula_sculpture',  icon: '🌌', category: 'COLLECTION', name: '성운 조각품 · 빛의 대성당',       price: 5000000000000000000,       desc: '수 광년 규모의 성운 가스를 레이저로 깎아 만든 우주 최대의 예술 작품을 소유합니다.' },
+      { id: 'flex_galaxy_ring',       icon: '💍', category: 'COLLECTION', name: '은하수 순백금 반지 컬렉션',       price: 100000000000000000000,     desc: '소행성대 백금을 통째로 제련해 깎아 만든 거대 기념 반지 조형물을 소장합니다.' },
+      { id: 'flex_multiverse_gallery',icon: '🖼️', category: 'COLLECTION', name: '평행우주 걸작 아카이브',         price: 10000000000000000000000000, desc: '모든 평행우주의 역사적 명화와 유물 진품을 차원 금고에 영구 수집합니다.' }
     ];
 
     const REPEATABLE_FLEX_ITEMS = [...NIGHTLIFE_ITEMS, ...COLLECTION_ITEMS];
@@ -3044,6 +3148,48 @@
       return Math.min(1e250, sum);
     }
 
+
+    const DARK_PROJECTS = [
+      { stage: 1,  kind: 'SURVIVE', icon: '🕯️', name: '저주받은 변경의 야영지 생존',       titleRank: '🕯️ 저주받은 유랑자',       cost: 1e8,    monthlyIncome: 2.5e6,  perk: '원자재·바이오·메타 탄력 +0.10% & 심연 순찰 해금', desc: '안개 낀 변방의 횃불 아래서 첫 밤을 버텨내고 굶주린 구울 무리를 물리칩니다.' },
+      { stage: 2,  kind: 'SURVIVE', icon: '🦴', name: '역병 묘지 & 언데드 뼈무덤 돌파',    titleRank: '🦴 묘지 약탈자',           cost: 5e8,    monthlyIncome: 1.2e7,  perk: '원자재·바이오·메타 탄력 +0.20%',                 desc: '흑사병이 휩쓴 폐허 묘지에서 되살아난 해골 병사들을 부수고 은화를 회수합니다.' },
+      { stage: 3,  kind: 'RITUAL',  icon: '🩸', name: '금기된 혈액 연금술 계약',           titleRank: '🩸 피의 견습생',           cost: 2.5e9,  monthlyIncome: 6e7,    perk: '원자재·바이오·메타 탄력 +0.30%',                 desc: '지하 길드 연금술사에게 혈액을 바쳐 독·출혈 저항과 야간 시야를 얻습니다.' },
+      { stage: 4,  kind: 'SURVIVE', icon: '🐺', name: '붉은 달의 늑대인간 숲 사냥',        titleRank: '🐺 은탄 사냥꾼',           cost: 1e10,   monthlyIncome: 2.5e8,  perk: '원자재·바이오·메타 탄력 +0.40%',                 desc: '만월의 저주받은 숲에서 흉폭한 라이칸스로프 무리의 습격을 뚫고 생환합니다.' },
+      { stage: 5,  kind: 'SURVIVE', icon: '⚔️', name: '피의 용병단 창설 & 성채 방어전',     titleRank: '⚔️ 피의 용병대장',         cost: 5e10,   monthlyIncome: 1.2e9,  perk: '심연 순찰 보상 1.35배 & 부동산·농지 월세 +15%', desc: '오합지졸 생존자들을 모아 용병단을 꾸리고 북부 성채의 악마 공성전을 막아냅니다.' },
+      { stage: 6,  kind: 'RITUAL',  icon: '🔮', name: '마녀회의 흑마법 서적 해독',         titleRank: '🔮 금서 해독자',           cost: 2.5e11, monthlyIncome: 6e9,    perk: '원자재·바이오·메타 탄력 +0.60%',                 desc: '화형당한 대마녀의 비밀 서고에서 그림자 은신과 영혼 방어 술식을 익힙니다.' },
+      { stage: 7,  kind: 'SURVIVE', icon: '🏰', name: '타락한 백작의 흡혈귀 고성 공략',   titleRank: '🏰 뱀파이어 슬레이어',     cost: 1e12,   monthlyIncome: 2.5e10, perk: '원자재·바이오·메타 탄력 +0.70%',                 desc: '영원한 밤에 잠긴 카르파티아 고성에 침입해 흡혈귀 백작의 심장에 말뚝을 박습니다.' },
+      { stage: 8,  kind: 'RITUAL',  icon: '⛓️', name: '이단 심문청 암흑 성물 탈취',       titleRank: '⛓️ 성물 약탈자',           cost: 5e12,   monthlyIncome: 1.2e11, perk: '원자재·바이오·메타 탄력 +0.80%',                 desc: '부패한 교단의 지하 고문실에서 성은(聖銀) 갑옷과 봉인된 성유물을 탈취합니다.' },
+      { stage: 9,  kind: 'SURVIVE', icon: '🧟', name: '죽음의 강령술사(리치) 탑 정복',     titleRank: '🧟 리치 토벌자',           cost: 2.5e13, monthlyIncome: 6e11,   perk: '원자재·바이오·메타 탄력 +0.90%',                 desc: '수만 구의 시체 골렘을 뚫고 탑 꼭대기 리치의 성물함을 파괴합니다.' },
+      { stage: 10, kind: 'RITUAL',  icon: '👁️', name: '심연의 예언자 눈알 이식 의식',      titleRank: '👁️ 심연의 주시자',         cost: 1e14,   monthlyIncome: 2.5e12, perk: '매달 🔮 예지권 +1 자동 충전',                  desc: '고대 악마의 예언안을 이식해 시장의 거짓과 파멸의 징조를 꿰뚫어 봅니다.' },
+      { stage: 11, kind: 'SURVIVE', icon: '🗡️', name: '저주받은 마검(소울이터) 각성',      titleRank: '🗡️ 마검의 주인',           cost: 1e15,   monthlyIncome: 2.5e13, perk: '원자재·바이오·메타 탄력 +1.10%',                 desc: '정신을 잠식하는 마검의 시험을 이겨내고 적의 영혼을 베는 힘을 손에 넣습니다.' },
+      { stage: 12, kind: 'SURVIVE', icon: '🌋', name: '유황 지옥문 제1계층 혈투 생환',     titleRank: '🌋 지옥문 돌파자',         cost: 1e16,   monthlyIncome: 2.5e14, perk: '원자재·바이오·메타 탄력 +1.20%',                 desc: '끓어오르는 유황불과 악마 군단의 포위망을 뚫고 지옥 제1계층을 제패합니다.' },
+      { stage: 13, kind: 'RITUAL',  icon: '🕸️', name: '거미 여왕 & 지하 미궁 영주 협상',   titleRank: '🕸️ 암흑 미궁 군주',        cost: 1e17,   monthlyIncome: 2.5e15, perk: '원자재·바이오·메타 탄력 +1.30%',                 desc: '빛이 닿지 않는 지하 암흑 제국의 암살자 길드와 상권을 완전히 장악합니다.' },
+      { stage: 14, kind: 'SURVIVE', icon: '🐉', name: '부패한 흑룡(블랙 드래곤) 토벌',    titleRank: '🐉 흑룡 사냥꾼',           cost: 1e18,   monthlyIncome: 2.5e16, perk: '원자재·바이오·메타 탄력 +1.40%',                 desc: '산성 브레스로 왕국을 녹이던 고대 흑룡을 베고 용혈과 보물 산을 차지합니다.' },
+      { stage: 15, kind: 'RITUAL',  icon: '🦇', name: '불사의 진조(真祖) 혈통 각성',       titleRank: '🦇 불사의 뱀파이어 로드',  cost: 1e19,   monthlyIncome: 2.5e17, perk: '현금 보유 이자 매달 +0.5% 추가',                 desc: '노화와 죽음을 거부하는 진조의 피를 받아들여 영생의 부와 마력을 누립니다.' },
+      { stage: 16, kind: 'SURVIVE', icon: '⛪', name: '타락한 대성당 & 타천사 군단 섬멸',   titleRank: '⛪ 타천사 심판자',         cost: 1e20,   monthlyIncome: 2.5e18, perk: '원자재·바이오·메타 탄력 +1.60%',                 desc: '광기에 물든 대주교와 타락한 천사들의 성전을 불태우고 심판의 종을 울립니다.' },
+      { stage: 17, kind: 'SURVIVE', icon: '🌑', name: '일식(Eclipse)의 밤 · 사도 대살육',  titleRank: '🌑 일식의 생존자',         cost: 1e22,   monthlyIncome: 2.5e20, perk: '원자재·바이오·메타 탄력 +1.70%',                 desc: '태양이 가려지고 수천 사도가 강림한 일식의 밤에서 단신으로 살아남습니다.' },
+      { stage: 18, kind: 'RITUAL',  icon: '💀', name: '칠대죄(Seven Sins) 악마 공작 복속',  titleRank: '💀 칠대죄 지배자',         cost: 1e24,   monthlyIncome: 2.5e22, perk: '원자재·바이오·메타 탄력 +1.80%',                 desc: '탐욕과 오만을 포함한 지옥 7대 악마 공작들의 진명을 빼앗아 수하로 부립니다.' },
+      { stage: 19, kind: 'SURVIVE', icon: '🔥', name: '잿빛 세계수의 불꽃 & 심연 행군',    titleRank: '🔥 잿빛 심연 원정대장',    cost: 1e26,   monthlyIncome: 2.5e24, perk: '원자재·바이오·메타 탄력 +1.90%',                 desc: '불타는 잿빛 세계수 아래서 최후의 인간 군단을 이끌고 심연의 중심으로 진격합니다.' },
+      { stage: 20, kind: 'RITUAL',  icon: '👑', name: '마왕성 옥좌 찬탈 & 마계 대관식',     titleRank: '👑 타락한 마왕',           cost: 1e28,   monthlyIncome: 2.5e26, perk: '심연 순찰 보상 2배 & 강제청산 한도 -94% 완화',  desc: '선대 마왕을 처단하고 피와 철의 옥좌에 올라 마계 전역의 세금을 거둡니다.' },
+      { stage: 21, kind: 'SURVIVE', icon: '⏳', name: '시간의 마녀 & 인과율 저주 돌파',    titleRank: '⏳ 인과율 절단자',         cost: 1e30,   monthlyIncome: 2.5e28, perk: '원자재·바이오·메타 탄력 +2.10%',                 desc: '죽음의 운명을 되감던 시간의 마녀를 베어 필멸의 굴레를 완전히 끊어냅니다.' },
+      { stage: 22, kind: 'SURVIVE', icon: '👁️‍🗨️', name: '외우주 옛 지배자(Old Ones) 각성 저지', titleRank: '👁️‍🗨️ 혼돈의 학살자',       cost: 1e33,   monthlyIncome: 2.5e31, perk: '원자재·바이오·메타 탄력 +2.20%',                 desc: '바라보는 것만으로 정신이 붕괴되는 촉수와 눈의 옛 신을 심연의 검으로 베어냅니다.' },
+      { stage: 23, kind: 'RITUAL',  icon: '🌑', name: '최초의 불꽃 소멸 & 암흑 시대 선포',  titleRank: '🌑 암흑 시대의 왕',        cost: 1e36,   monthlyIncome: 2.5e34, perk: '원자재·바이오·메타 탄력 +2.30%',                 desc: '꺼져가는 태초의 불을 거두고 인간의 어둠으로 세상을 재편하는 암흑의 왕이 됩니다.' },
+      { stage: 24, kind: 'SURVIVE', icon: '⚖️', name: '황혼의 신전 · 타락한 창조주 결전',  titleRank: '⚖️ 신을 베는 자',          cost: 1e40,   monthlyIncome: 2.5e38, perk: '원자재·바이오·메타 탄력 +2.40%',                 desc: '피폐한 세계를 방관하던 창조주의 신전에 오르며 신들의 황혼을 끝냅니다.' },
+      { stage: 25, kind: 'RITUAL',  icon: '♾️', name: '종말의 심연 군주 & 영원한 밤의 주인', titleRank: '♾️ 종말의 심연 군주',      cost: 1e44,   monthlyIncome: 2.5e42, perk: '원자재·바이오·메타 탄력 +2.50% 완성',            desc: '모든 저주와 절망, 심연의 법칙을 집어삼키고 끝없는 밤의 절대 군주로 군림합니다!' }
+    ];
+
+    function getCurrentDarkRank() {
+      const st = Math.max(0, Math.min(DARK_PROJECTS.length, state.darkStage || 0));
+      if (st === 0) return '🩸 미각성 생존자';
+      return DARK_PROJECTS[st - 1].titleRank;
+    }
+
+    function calcDarkMonthlyIncome() {
+      const st = Math.max(0, Math.min(DARK_PROJECTS.length, state.darkStage || 0));
+      let sum = 0;
+      for (let i = 0; i < st; i++) sum += (DARK_PROJECTS[i].monthlyIncome || 0);
+      return Math.min(1e250, sum);
+    }
+
     const GACHA_MEDALS = [
       { id: 'medal_dice',   icon: '🎲', name: '황금 주사위 성배' },
       { id: 'medal_bolt',   icon: '⚡', name: '제우스의 번개 칩' },
@@ -3099,6 +3245,7 @@
         if (hasShopItem('shop_island')) rent = Math.round(rent * 1.25);
         if (hasShopItem('shop_planet')) rent = Math.round(rent * 2.0);
         if ((state.cosmicStage || 0) >= 4) rent = Math.round(rent * 1.25);
+        if ((state.darkStage || 0) >= 5) rent = Math.round(rent * 1.15);
       }
       return rent;
     }
@@ -3380,6 +3527,9 @@
         const prevYear = state.date.getFullYear();
         state.day += 1;
         state.date = new Date(state.date.getFullYear(), state.date.getMonth() + 1, 1);
+        if (!state.flexStats) state.flexStats = { bioAge: 30, totalSpent: 0, counts: {}, nightMonthlyCount: 0, nightMonthlyCounts: {} };
+        state.flexStats.nightMonthlyCount = 0;
+        state.flexStats.nightMonthlyCounts = {};
         if (state.date.getFullYear() > prevYear) {
           if (!state.flexStats) state.flexStats = { bioAge: 30, totalSpent: 0, counts: {} };
           state.flexStats.bioAge = (Number.isFinite(state.flexStats.bioAge) ? state.flexStats.bioAge : 30) + 1;
@@ -3539,19 +3689,21 @@
         if (hasShopItem('shop_sat')) oracleGain += 2;
         if ((state.cosmicStage || 0) >= 7) oracleGain += 1;
         if ((state.gateStage || 0) >= 6) oracleGain += 1;
+        if ((state.darkStage || 0) >= 10) oracleGain += 1;
         if (oracleGain > 0) state.oracleTokens += oracleGain;
 
-        if (hasShopItem('shop_cbank') && state.cash > 0) {
-          const cbankInt = Math.round(state.cash * 0.025);
-          state.cash = Math.min(1e250, state.cash + cbankInt);
-        }
-        if ((state.cosmicStage || 0) >= 12 && state.cash > 0) {
-          state.cash = Math.min(1e250, state.cash + Math.round(state.cash * 0.005));
+        let cashIntRate = 0;
+        if (hasShopItem('shop_cbank')) cashIntRate += 0.025;
+        if ((state.cosmicStage || 0) >= 12) cashIntRate += 0.005;
+        if ((state.darkStage || 0) >= 15) cashIntRate += 0.005;
+        if (cashIntRate > 0 && state.cash > 0) {
+          adjustCash(Math.round(state.cash * cashIntRate));
         }
         const cosmicInc = calcCosmicMonthlyIncome();
         const gateInc = calcGateMonthlyIncome();
-        if (cosmicInc > 0 || gateInc > 0) {
-          state.cash = Math.min(1e250, state.cash + cosmicInc + gateInc);
+        const darkInc = calcDarkMonthlyIncome();
+        if (cosmicInc > 0 || gateInc > 0 || darkInc > 0) {
+          adjustCash(cosmicInc + gateInc + darkInc);
         }
 
         for (const n of state.oracleNotes) {
@@ -3612,8 +3764,10 @@
             const shopArkDrift = (hasShopItem('shop_ark') && (s.sector === 'INTERSTELLAR' || s.sector === 'SUBSPACE_TRADE')) ? 0.015 : 0;
             const cosmicSecDrift = ((state.cosmicStage || 0) > 0 && ['INTERSTELLAR', 'SUBSPACE_TRADE', 'AI', 'ENERGY'].includes(s.sector)) ? state.cosmicStage * 0.0015 : 0;
             const gateSecDrift = ((state.gateStage || 0) > 0 && ['BIO', 'METAPHYSICS', 'INFRA', 'STEEL'].includes(s.sector)) ? state.gateStage * 0.0012 : 0;
+            const darkSecDrift = ((state.darkStage || 0) > 0 && ['RAW_MAT', 'BIO', 'METAPHYSICS', 'AGRI_ASSET'].includes(s.sector)) ? state.darkStage * 0.0010 : 0;
+            const challengeSecDrift = Math.min(0.028, cosmicSecDrift + gateSecDrift + darkSecDrift);
             const effectiveNoise = (marketWideImmediate !== 0 || indDrift !== 0 || secDrift !== 0) ? noise * 0.35 : noise;
-            let pctChange = cycleDrift + momDrift + mktMomDrift + marketWideImmediate + macroDrift + rateEffect + fxEffect + oilEffect + evgEffect + orhEffect + secDrift + indDrift + ownerDrift + synergyDrift + shopCarDrift + shopArkDrift + cosmicSecDrift + gateSecDrift + effectiveNoise;
+            let pctChange = cycleDrift + momDrift + mktMomDrift + marketWideImmediate + macroDrift + rateEffect + fxEffect + oilEffect + evgEffect + orhEffect + secDrift + indDrift + ownerDrift + synergyDrift + shopCarDrift + shopArkDrift + challengeSecDrift + effectiveNoise;
             if (isHyperSector) {
               pctChange = pctChange >= 0 ? pctChange * 5.2 : pctChange * 0.65;
             } else if (isCheatSector) {
@@ -3623,6 +3777,16 @@
               if (mktCap >= 1e18) pctChange *= 0.45;
               else if (mktCap >= 1e16) pctChange *= 0.65;
               else if (mktCap >= 1e14) pctChange *= 0.82;
+              if (mktCap >= 1e14) {
+                const sizeDrag = Math.min(0.035, (Math.log10(mktCap) - 13.5) * 0.005);
+                pctChange = Math.max(0, pctChange - sizeDrag * 0.6);
+              }
+            }
+            if (indDrift === 0 && s.totalShares > 0) {
+              const mktCapReg = (s.price || 0) * s.totalShares;
+              if (mktCapReg >= 1e16 && Math.random() < 0.04) {
+                pctChange -= (0.04 + Math.random() * 0.06);
+              }
             }
 
             if (indDrift !== 0) {
@@ -3662,16 +3826,43 @@
           }
 
           const SAFE_CAP = 1e250;
-          if (s.totalShares > 0 && s.monthlyRev > 0) {
-            const cycScore = state.sectors[s.sector]?.cycleScore || 0;
-            const revGain = Math.round(s.monthlyRev * (1 + (s.synergyBonus || 0)) * (1 + cycScore * 0.15));
-            s.corpCash = Math.min(SAFE_CAP, Math.max(0, (s.corpCash || 0) + revGain));
-          }
           if (!Number.isFinite(nextPrice) || nextPrice >= SAFE_CAP) {
             nextPrice = Math.round(SAFE_CAP * (0.93 + Math.random() * 0.06));
           }
+          if (s.totalShares > 0 && s.monthlyRev > 0) {
+            const cycScore = state.sectors[s.sector]?.cycleScore || 0;
+            const mktCapNow = nextPrice * s.totalShares;
+            const perfFactor = s.peakPrice > 0 ? Math.min(1.25, Math.max(0.25, Math.pow(nextPrice / s.peakPrice, 0.25))) : 1;
+            const grossRev = s.monthlyRev * (1 + (s.synergyBonus || 0)) * Math.max(0.15, 1 + cycScore * 0.35) * perfFactor;
+            const opex = s.monthlyRev * (0.72 + (s.delistWarning ? 0.18 : 0)) + Math.min(s.monthlyRev * 0.85, mktCapNow * 0.0006);
+            const opProfit = Math.round(grossRev - opex);
+            if (opProfit > 0) {
+              const netProfit = Math.round(opProfit * 0.80);
+              s.corpCash = Math.min(SAFE_CAP, Math.max(0, (s.corpCash || 0) + netProfit));
+              s.deficitMonths = 0;
+            } else {
+              s.corpCash = Math.max(0, (s.corpCash || 0) + opProfit);
+              s.deficitMonths = (s.deficitMonths || 0) + 1;
+            }
+            const cashCap = Math.max(s.monthlyRev * 12, mktCapNow * 0.25);
+            if (s.corpCash > cashCap) {
+              const overflowDiv = Math.round((s.corpCash - cashCap) * 0.5);
+              if (overflowDiv > 0) {
+                s.corpCash = Math.max(0, s.corpCash - overflowDiv);
+                const heldQty = state.holdings[s.id]?.qty || 0;
+                if (heldQty > 0 && s.totalShares > 0) {
+                  const playerShare = Math.round(overflowDiv * Math.min(1, heldQty / s.totalShares));
+                  if (playerShare > 0) adjustCash(playerShare);
+                }
+              }
+            }
+            if (opProfit < 0 && s.deficitMonths >= 3) {
+              s.monthlyRev = Math.max(1000000, Math.round(s.monthlyRev * 0.96));
+            }
+          }
           s.flash = nextPrice > s.prevPrice ? 'up' : (nextPrice < s.prevPrice ? 'down' : null);
           s.price = nextPrice;
+          s.peakPrice = Math.max(s.peakPrice || 0, s.price);
           s.history.push(nextPrice);
           if (s.history.length > 45) s.history.shift();
 
@@ -3679,6 +3870,7 @@
             const SPLIT_RATIO = 10000;
             s.price = Math.max(100, Math.round(s.price / SPLIT_RATIO));
             s.prevPrice = Math.max(100, Math.round(s.prevPrice / SPLIT_RATIO));
+            s.peakPrice = Math.max(100, Math.round((s.peakPrice || s.price) / SPLIT_RATIO));
             s.history = s.history.map(v => Math.max(100, Math.round(v / SPLIT_RATIO)));
             if (Number.isFinite(s.totalShares)) s.totalShares = Math.min(SAFE_CAP, s.totalShares * SPLIT_RATIO);
             const h = state.holdings[s.id];
@@ -3689,13 +3881,13 @@
             state.limitOrders.forEach(ord => {
               if (ord.stockId === s.id) {
                 ord.targetPrice = Math.max(1, Math.round(ord.targetPrice / SPLIT_RATIO));
-                ord.qty = Math.min(SAFE_CAP, Math.round(ord.qty * SPLIT_RATIO));
+                ord.qty = Math.max(1, Math.min(SAFE_CAP, Math.round(ord.qty * SPLIT_RATIO)));
               }
             });
             state.positions.forEach(p => {
               if (p.stockId === s.id) {
-                p.entryPrice = Math.max(1, p.entryPrice / SPLIT_RATIO);
-                p.qty = p.qty * SPLIT_RATIO;
+                p.entryPrice = Math.max(1e-12, p.entryPrice / SPLIT_RATIO);
+                p.qty = Math.min(SAFE_CAP, p.qty * SPLIT_RATIO);
               }
             });
           }
@@ -3705,30 +3897,43 @@
         const delistIds = new Set();
         for (const s of state.stocks) {
           if (!isDelistableMarket(s.market)) continue;
-          if (!s.delistWarning && s.price < 1500) {
+          const isLowPrice = s.price < 1500;
+          const isInsolvent = s.totalShares > 0 && (s.corpCash || 0) <= 0 && ((s.peakPrice > 0 && s.price <= s.peakPrice * 0.10) || (s.deficitMonths || 0) >= 4);
+          if (!s.delistWarning && (isLowPrice || isInsolvent)) {
             s.delistWarning = true;
+            s.delistReason = isInsolvent ? 'INSOLVENCY' : 'PRICE';
             state.news.unshift({
               day: state.day,
               dateStr: formatDate(state.date),
               tag: '상폐예고',
               stockId: s.id,
-              title: `⚠️ [상폐예고] ${s.name}, 주가 ${formatKRW(s.price)} 추락… 정리매매 1개월 돌입`,
-              desc: '다음 달까지 2,200원 이상 회복하지 못하면 최종 상장폐지(파산) 처리됩니다.',
+              title: isInsolvent
+                ? `⚠️ [상폐예고] ${s.name}, 자본 잠식·현금 고갈… 정리매매 1개월 돌입`
+                : `⚠️ [상폐예고] ${s.name}, 주가 ${formatKRW(s.price)} 추락… 정리매매 1개월 돌입`,
+              desc: isInsolvent
+                ? '기업 계좌 고갈 및 적자 누적으로 다음 달까지 흑자 전환하지 못하면 최종 파산 처리됩니다.'
+                : '다음 달까지 2,200원 이상 회복하지 못하면 최종 상장폐지(파산) 처리됩니다.',
               isMega: true
             });
             if (step === daysCount - 1) showToast(`⚠️ [상폐예고] ${s.name} 정리매매 돌입!`, 'warn');
-          } else if (s.delistWarning && s.price >= 2200) {
-            s.delistWarning = false;
-            state.news.unshift({
-              day: state.day,
-              dateStr: formatDate(state.date),
-              tag: '기사회생',
-              stockId: s.id,
-              title: `✨ [상폐유예 해제] ${s.name}, ${formatKRW(s.price)} 회복으로 파산 위기 탈출`,
-              desc: '주가가 2,200원 이상으로 반등하며 상장폐지 사유가 해소되었습니다.'
-            });
-          } else if (s.delistWarning && s.price < 2200) {
-            delistIds.add(s.id);
+          } else if (s.delistWarning) {
+            const recovered = s.delistReason === 'INSOLVENCY'
+              ? ((s.corpCash || 0) > 0 && (s.deficitMonths || 0) === 0)
+              : (s.price >= 2200);
+            if (recovered) {
+              s.delistWarning = false;
+              s.delistReason = null;
+              state.news.unshift({
+                day: state.day,
+                dateStr: formatDate(state.date),
+                tag: '기사회생',
+                stockId: s.id,
+                title: `✨ [상폐유예 해제] ${s.name}, 재무·주가 회복으로 파산 위기 탈출`,
+                desc: '상장폐지 사유가 해소되며 정상 거래로 복귀했습니다.'
+              });
+            } else {
+              delistIds.add(s.id);
+            }
           }
         }
 
@@ -3760,7 +3965,7 @@
             const ds = delistedList.find(x => x.id === p.stockId);
             if (p.side === 'SHORT') {
               const ret = Math.max(0, Math.round(p.margin + p.entryPrice * p.qty));
-              state.cash = Math.min(1e250, state.cash + ret);
+              adjustCash(ret);
               if (step === daysCount - 1) showToast(`📉 [상폐 숏 익절] ${ds ? ds.name : ''} 최대 수익 +${formatKRW(ret)} 정산!`, 'buy');
             } else {
               if (step === daysCount - 1) showToast(`💥 [상폐 롱 청산] ${ds ? ds.name : ''} 파산으로 증거금 전액 손실`, 'warn');
@@ -3863,15 +4068,15 @@
         if (dailyRent > 0) {
           if (hasShopItem('shop_island')) dailyRent = Math.round(dailyRent * 1.25);
           if (hasShopItem('shop_planet')) dailyRent = Math.round(dailyRent * 2.0);
-          state.cash += dailyRent;
+          adjustCash(dailyRent);
           if (step === daysCount - 1) showToast(`🏙️ 부동산·빌딩·농장·광산 월 수입 +${formatKRW(dailyRent)} 입금`, 'info');
         }
 
         if (state.loan > 0) {
           const annualRate = (state.macro.rate + 1.5) * (hasShopItem('shop_jet') ? 0.5 : 1);
           const dailyInterest = Math.max(1, Math.round(state.loan * (annualRate / 100 / 12)));
-          if (state.cash >= dailyInterest) {
-            state.cash -= dailyInterest;
+          if (getAvailCash() >= dailyInterest) {
+            adjustCash(-dailyInterest);
           } else {
             state.loan += dailyInterest;
           }
@@ -3880,12 +4085,13 @@
         if (state.day % 3 === 0) {
           const divAmt = calcEstimatedWeeklyDividend();
           if (divAmt > 0) {
-            state.cash += divAmt;
+            adjustCash(divAmt);
             if (step === daysCount - 1) showToast(`💰 [분기 배당금] 보유 현물 배당 +${formatKRW(divAmt)} 입금!`, 'buy');
           }
         }
 
-        const liqFloor = hasShopItem('shop_sat') ? 0.05 : ((state.gateStage || 0) >= 10 ? 0.08 : 0.10);
+        let liqFloor = hasShopItem('shop_sat') ? 0.05 : ((state.gateStage || 0) >= 10 ? 0.08 : 0.10);
+        if ((state.darkStage || 0) >= 20) liqFloor = Math.min(liqFloor, 0.06);
         const survivingPos = [];
         for (const p of state.positions) {
           const s = getStock(p.stockId);
@@ -3897,12 +4103,12 @@
             showToast(`💥 강제청산(마진콜): ${s.name} ${p.side === 'LONG' ? '롱' : '숏'} ${p.leverage}x`, 'warn');
           } else if (p.tpPct && p.tpPct > 0 && roePct >= p.tpPct) {
             const ret = Math.max(0, Math.round(p.margin + pnl));
-            state.cash += ret;
+            adjustCash(ret);
             SoundFX.sell();
             showToast(`🎯 자동 익절(TP +${p.tpPct}%): ${s.name} (+${formatKRW(pnl)})`, 'buy');
           } else if (p.slPct && p.slPct > 0 && roePct <= -p.slPct) {
             const ret = Math.max(0, Math.round(p.margin + pnl));
-            state.cash += ret;
+            adjustCash(ret);
             SoundFX.sell();
             showToast(`🛡️ 자동 손절(SL -${p.slPct}%): ${s.name} (${formatKRW(pnl)})`, 'sell');
           } else {
@@ -3927,7 +4133,7 @@
           const held = state.holdings[s.id]?.qty || 0;
           if (s.totalShares > 0 && held + ord.qty > s.totalShares) {
             showToast(`예약 매수 취소: ${s.name} 잔여 유통주식 부족`, 'warn');
-          } else if (state.cash >= cost && executeTrade(s.id, 'BUY', ord.qty, s.price, true)) {
+          } else if (getAvailCash() >= cost && executeTrade(s.id, 'BUY', ord.qty, s.price, true)) {
             showToast(`예약 매수 체결: ${s.name} ${ord.qty}주 (${formatKRW(s.price)})`, 'buy');
           } else {
             remaining.push(ord);
@@ -3971,12 +4177,17 @@
             return false;
           }
         }
-        const totalCost = Math.round(execPrice * intQty);
-        if (state.cash < totalCost) {
-          if (!silent) { SoundFX.error(); showToast('보유 현금이 부족합니다.', 'warn'); }
-          return false;
+        let totalCost = Math.round(execPrice * intQty);
+        const availCash = getAvailCash();
+        if (availCash < totalCost) {
+          if (totalCost - availCash <= state.cash * 1e-12) {
+            totalCost = Math.max(0, availCash);
+          } else {
+            if (!silent) { SoundFX.error(); showToast('보유 현금이 부족합니다.', 'warn'); }
+            return false;
+          }
         }
-        state.cash = Math.round(state.cash - totalCost);
+        adjustCash(-totalCost);
         const newQty = prev.qty + intQty;
         const newAvg = Math.round(((prev.qty * prev.avgPrice) + totalCost) / newQty);
         state.holdings[stockId] = { qty: newQty, avgPrice: newAvg };
@@ -3993,7 +4204,7 @@
           return false;
         }
         const totalProceeds = Math.round(execPrice * intQty);
-        state.cash = Math.round(state.cash + totalProceeds);
+        adjustCash(totalProceeds);
         prev.qty -= intQty;
         if (prev.qty <= 1e-9) delete state.holdings[stockId];
         if (!silent) {
@@ -4008,8 +4219,8 @@
 
     function placeLimitOrder(side) {
       const s = getStock(state.selectedStockId);
-      const qty = parseInt(document.getElementById('input-qty').value, 10);
-      const targetPrice = parseInt(document.getElementById('input-limit-price').value, 10);
+      const qty = parseQtyInput(document.getElementById('input-qty').value);
+      const targetPrice = parseQtyInput(document.getElementById('input-limit-price').value);
 
       if (!s || !qty || qty <= 0 || !targetPrice || targetPrice <= 0) {
         SoundFX.error();
@@ -4030,7 +4241,7 @@
           return;
         }
       }
-      if (side === 'BUY' && state.cash < targetPrice * qty) {
+      if (side === 'BUY' && getAvailCash() < targetPrice * qty) {
         SoundFX.error();
         showToast('예약 매수 금액보다 현금이 부족합니다.', 'warn');
         return;
@@ -4067,7 +4278,7 @@
         return false;
       }
       s.corpCash -= payout;
-      state.cash = Math.min(1e250, state.cash + payout);
+      adjustCash(payout);
       SoundFX.buy();
       showToast(`💰 [${s.name}] 특별 배당 ${formatKRW(payout)} 수령!`, 'buy');
       renderAll();
@@ -4118,13 +4329,13 @@
       const maCost = Number.isFinite(rawMaCost) ? Math.min(1e250, Math.round(rawMaCost)) : 1e250;
       const corpUsed = Math.min(acq.corpCash || 0, maCost);
       const personalNeed = maCost - corpUsed;
-      if (state.cash < personalNeed) {
+      if (getAvailCash() < personalNeed) {
         SoundFX.error();
         showToast(`M&A 자금 부족! (총 ${formatKRW(maCost)} 중 개인 보충 ${formatKRW(personalNeed)} 필요)`, 'warn');
         return false;
       }
       acq.corpCash = Math.min(1e250, (acq.corpCash || 0) - corpUsed + (tgt.corpCash || 0));
-      state.cash = Math.round(state.cash - personalNeed);
+      adjustCash(-personalNeed);
 
       let synPct = 0.05;
       let synLabel = '사업 다각화 시너지 (+5%)';
@@ -4140,7 +4351,7 @@
       }
 
       acq.synergyBonus = Math.max(-0.3, (acq.synergyBonus || 0) + synPct);
-      acq.monthlyRev = Math.min(1e250, Math.round((acq.monthlyRev || 0) + (tgt.monthlyRev || 0) * (1 + synPct)));
+      acq.monthlyRev = Math.min(1e250, Math.round((acq.monthlyRev || 0) + (tgt.monthlyRev || 0) * (1 + synPct) * 0.85));
       acq.mergedCount = (acq.mergedCount || 0) + 1;
       const acqBoost = synPct >= 0.18 ? 1.18 : (synPct > 0 ? 1.08 : 0.96);
       acq.prevPrice = acq.price;
@@ -4163,7 +4374,7 @@
         const exitP = tgt.price * 1.1;
         const pnl = p.side === 'LONG' ? (exitP - p.entryPrice) * p.qty : (p.entryPrice - exitP) * p.qty;
         const ret = Math.max(0, Math.round(p.margin + pnl));
-        state.cash = Math.min(1e250, state.cash + ret);
+        adjustCash(ret);
       }
       state.positions = nextPos;
       if (!Array.isArray(state.removedStockIds)) state.removedStockIds = [];
@@ -4200,12 +4411,12 @@
       }
       if (land.owned > 0 && slot.units > 0) {
         const fee = Math.round(land.price * slot.units * 0.02);
-        if (state.cash < fee) {
+        if (getAvailCash() < fee) {
           SoundFX.error();
           showToast(`개간·파종 비용(${formatKRW(fee)}, 평가액 2%)이 부족합니다!`, 'warn');
           return false;
         }
-        state.cash -= fee;
+        adjustCash(-fee);
         land.prepMonths = 1;
         slot.stockId = newStockId;
         if (slotIdx === 0) land.cropStockId = newStockId;
@@ -4257,12 +4468,12 @@
         }
         moved = Math.min(deltaUnits, allocs[donorIdx].units);
         const fee = Math.round(land.price * moved * 0.02);
-        if (state.cash < fee) {
+        if (getAvailCash() < fee) {
           SoundFX.error();
           showToast(`구획 재배치 개간비(${formatKRW(fee)})가 부족합니다!`, 'warn');
           return false;
         }
-        state.cash -= fee;
+        adjustCash(-fee);
         allocs[donorIdx].units -= moved;
         slot.units += moved;
         land.prepMonths = 1;
@@ -4272,12 +4483,12 @@
         moved = Math.min(Math.abs(deltaUnits), slot.units);
         if (moved <= 0) return false;
         const fee = Math.round(land.price * moved * 0.02);
-        if (state.cash < fee) {
+        if (getAvailCash() < fee) {
           SoundFX.error();
           showToast(`구획 재배치 개간비(${formatKRW(fee)})가 부족합니다!`, 'warn');
           return false;
         }
-        state.cash -= fee;
+        adjustCash(-fee);
         slot.units -= moved;
         allocs[0].units += moved;
         land.prepMonths = 1;
@@ -4306,12 +4517,12 @@
       }
       if (movedUnits === 0) return false;
       const fee = Math.round(land.price * movedUnits * 0.02);
-      if (state.cash < fee) {
+      if (getAvailCash() < fee) {
         SoundFX.error();
         showToast(`균등 분할 개간비(${formatKRW(fee)})가 부족합니다!`, 'warn');
         return false;
       }
-      state.cash -= fee;
+      adjustCash(-fee);
       for (let i = 0; i < n; i++) allocs[i].units = targets[i];
       land.prepMonths = 1;
       SoundFX.buy();
@@ -4328,12 +4539,12 @@
       const removed = allocs[slotIdx];
       if (removed.units > 0) {
         const fee = Math.round(land.price * removed.units * 0.02);
-        if (state.cash < fee) {
+        if (getAvailCash() < fee) {
           SoundFX.error();
           showToast(`구획 통합 개간비(${formatKRW(fee)})가 부족합니다!`, 'warn');
           return false;
         }
-        state.cash -= fee;
+        adjustCash(-fee);
         allocs[0].units += removed.units;
         land.prepMonths = 1;
       }
@@ -4427,12 +4638,14 @@
       if (rankEl) {
         const cSt = Math.max(0, Math.min(COSMIC_PROJECTS.length, state.cosmicStage || 0));
         const gSt = Math.max(0, Math.min(GATE_PROJECTS.length, state.gateStage || 0));
-        if (cSt === 0 && gSt === 0) {
+        const dSt = Math.max(0, Math.min(DARK_PROJECTS.length, state.darkStage || 0));
+        if (cSt === 0 && gSt === 0 && dSt === 0) {
           rankEl.innerHTML = '<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300">💼 개인 투자자</span>';
         } else {
           const parts = [];
           if (cSt > 0) parts.push(`<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/40 text-sky-200">${getCurrentCosmicRank()}</span>`);
           if (gSt > 0) parts.push(`<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-500/20 border border-rose-400/40 text-rose-200">${getCurrentGateRank()}</span>`);
+          if (dSt > 0) parts.push(`<span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-purple-500/20 border border-purple-400/40 text-purple-200">${getCurrentDarkRank()}</span>`);
           rankEl.innerHTML = parts.join('');
         }
       }
@@ -4709,7 +4922,7 @@
       const s = getStock(state.selectedStockId);
       document.getElementById('order-cash').textContent = formatKRW(state.cash);
 
-      const qtyVal = Math.max(0, parseInt(document.getElementById('input-qty').value, 10) || 0);
+      const qtyVal = parseQtyInput(document.getElementById('input-qty').value);
       const limitInput = document.getElementById('input-limit-price');
       if (state.orderMode === 'LIMIT' && !limitInput.dataset.userEdited) {
         limitInput.value = s ? s.price : 0;
@@ -4721,7 +4934,8 @@
       const qtyBasisWrap = document.getElementById('qty-basis-wrap');
 
       const liqLbl = document.getElementById('margin-liq-label');
-      if (liqLbl) liqLbl.textContent = `레버리지 배율 (손실 ${hasShopItem('shop_sat') ? '-95%' : '-90%'} 시 강제청산)`;
+      const liqPct = hasShopItem('shop_sat') ? -95 : ((state.darkStage || 0) >= 20 ? -94 : ((state.gateStage || 0) >= 10 ? -92 : -90));
+      if (liqLbl) liqLbl.textContent = `레버리지 배율 (손실 ${liqPct}% 시 강제청산)`;
       if (state.orderMode === 'MARGIN') {
         if (qtyBasisWrap) qtyBasisWrap.classList.add('hidden');
         qtyLabel.textContent = '투입 증거금 (원)';
@@ -4734,7 +4948,7 @@
         buyBtn.textContent = '매수하기';
         sellBtn.textContent = '매도하기';
         const unitPrice = state.orderMode === 'LIMIT'
-          ? (parseInt(limitInput.value, 10) || (s ? s.price : 0))
+          ? (parseQtyInput(limitInput.value) || (s ? s.price : 0))
           : (s ? s.price : 0);
         document.getElementById('order-est-total').textContent = `예상 금액: ${formatKRW(qtyVal * unitPrice)}`;
       }
@@ -4895,15 +5109,20 @@
       const flex = state.flexStats || { bioAge: 30, totalSpent: 0, counts: {} };
       const cStage = Math.max(0, Math.min(COSMIC_PROJECTS.length, state.cosmicStage || 0));
       const gStage = Math.max(0, Math.min(GATE_PROJECTS.length, state.gateStage || 0));
+      const dStage = Math.max(0, Math.min(DARK_PROJECTS.length, state.darkStage || 0));
       const buffTotal = SHOP_ITEMS.length;
       const buffOwned = SHOP_ITEMS.filter(i => hasShopItem(i.id)).length;
       const totalFlexCount = Object.values(flex.counts || {}).reduce((a, b) => a + (b || 0), 0);
-      document.getElementById('shop-badge').textContent = buffOwned + cStage + gStage;
-      document.getElementById('shop-owned-count').textContent = `버프 ${buffOwned}/${buffTotal} · 우주 ${cStage}/${COSMIC_PROJECTS.length} · 게이트 ${gStage}/${GATE_PROJECTS.length} · 사치품 ${totalFlexCount}회`;
+      document.getElementById('shop-badge').textContent = buffOwned + cStage + gStage + dStage;
+      document.getElementById('shop-owned-count').textContent = `버프 ${buffOwned}/${buffTotal} · 우주 ${cStage}/${COSMIC_PROJECTS.length} · 게이트 ${gStage}/${GATE_PROJECTS.length} · 다크 ${dStage}/${DARK_PROJECTS.length} · 사치품 ${totalFlexCount}회`;
       document.getElementById('flex-bio-age').textContent = `${flex.bioAge}세`;
       document.getElementById('flex-cosmic-stage').textContent = `${cStage}/${COSMIC_PROJECTS.length}단계`;
       const flexGateEl = document.getElementById('flex-gate-stage');
       if (flexGateEl) flexGateEl.textContent = `${gStage}/${GATE_PROJECTS.length}단계`;
+      const flexDarkEl = document.getElementById('flex-dark-stage');
+      if (flexDarkEl) flexDarkEl.textContent = `${dStage}/${DARK_PROJECTS.length}단계`;
+      const flexNightEl = document.getElementById('flex-night-monthly');
+      if (flexNightEl) flexNightEl.textContent = `${flex.nightMonthlyCount || 0}회`;
       document.getElementById('flex-total-spent').textContent = formatKRW(flex.totalSpent || 0);
 
       document.querySelectorAll('.shop-subtab-btn').forEach(b => {
@@ -4911,11 +5130,13 @@
         const active = st === state.shopTab;
         const activeColor = st === 'COSMIC' ? 'bg-sky-600 text-white'
           : st === 'GATE' ? 'bg-rose-600 text-white'
+          : st === 'DARK' ? 'bg-purple-600 text-white'
           : st === 'NIGHT' ? 'bg-pink-600 text-white'
           : st === 'FLEX' ? 'bg-amber-600 text-white'
           : 'bg-fuchsia-600 text-white';
         const inactiveText = st === 'COSMIC' ? 'text-sky-300'
           : st === 'GATE' ? 'text-rose-300'
+          : st === 'DARK' ? 'text-purple-300'
           : st === 'NIGHT' ? 'text-pink-300'
           : st === 'FLEX' ? 'text-amber-300'
           : 'text-gray-300';
@@ -5026,9 +5247,70 @@
           `;
         }).join('');
         document.getElementById('shop-items-list').innerHTML = headerCard + stagesHtml;
+      } else if (state.shopTab === 'DARK') {
+        const pct = Math.round((dStage / DARK_PROJECTS.length) * 100);
+        const dInc = calcDarkMonthlyIncome();
+        const dRaidDone = state.darkRaidDay === state.day;
+        const headerCard = `
+          <div class="p-3 rounded-xl border border-purple-500/40 bg-purple-950/25 space-y-2 mb-1">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-purple-300">생존 칭호: <span class="text-amber-300">${getCurrentDarkRank()}</span></span>
+              <span class="text-gray-300 tabular-nums font-bold">${dStage} / ${DARK_PROJECTS.length}</span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-bg overflow-hidden border border-border">
+              <div class="h-full bg-gradient-to-r from-purple-600 via-violet-500 to-rose-500 transition-all" style="width:${pct}%"></div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px]">
+              <div class="text-purple-200 tabular-nums">
+                월 심연 조공: <strong class="text-emerald-300">+${formatKRW(dInc)}</strong>
+                ${dStage > 0 ? `<span class="text-purple-400/90 ml-1.5">· 원자재/바이오 탄력 +${(dStage * 0.10).toFixed(2)}%</span>` : ''}
+              </div>
+              ${dStage > 0
+                ? (dRaidDone
+                  ? '<span class="px-2 py-1 rounded bg-slate-800 text-gray-400 text-[10.5px] font-semibold">🌑 이번 달 순찰 완료</span>'
+                  : '<button class="dark-raid-btn px-2.5 py-1 rounded bg-purple-600 hover:bg-purple-500 active:scale-95 text-white text-[10.5px] font-bold transition shadow">🌑 심연 순찰 (월 1회)</button>')
+                : '<span class="text-gray-500 text-[10.5px]">1단계 생존 시 심연 순찰 오픈</span>'}
+            </div>
+          </div>
+        `;
+        const stagesHtml = DARK_PROJECTS.map(p => {
+          const done = dStage >= p.stage;
+          const isNext = dStage + 1 === p.stage;
+          return `
+            <div class="p-2.5 rounded-xl border ${done ? 'border-emerald-500/45 bg-emerald-950/20' : isNext ? 'border-purple-500/60 bg-purple-950/25' : 'border-border bg-bg/50 opacity-65'} flex items-center justify-between gap-2.5">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm">${p.icon}</span>
+                  <span class="text-xs font-bold text-white">${p.stage}단계 · ${p.name}</span>
+                  <span class="px-1.5 py-0.5 rounded ${p.kind === 'RITUAL' ? 'bg-fuchsia-500/25 text-fuchsia-300' : 'bg-purple-500/20 text-purple-300'} text-[9px] font-bold">${p.kind === 'RITUAL' ? '🔮 금기·의식' : '🩸 생존·혈투'}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[9.5px] font-bold">${p.titleRank}</span>
+                </div>
+                <div class="text-[11px] text-gray-400 mt-0.5">${p.desc}</div>
+                <div class="text-[10.5px] text-emerald-300/95 mt-0.5">✨ 월 수익 +${formatKRW(p.monthlyIncome || 0)} · ${p.perk || ''}</div>
+                <div class="text-[11px] font-bold text-purple-300 tabular-nums mt-0.5">${formatKRW(p.cost)}</div>
+              </div>
+              ${done
+                ? '<span class="shrink-0 px-2.5 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 text-[11px] font-bold">✅ 생존 완료</span>'
+                : isNext
+                  ? `<button data-dark-stage="${p.stage}" class="buy-dark-btn shrink-0 px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 active:scale-95 text-white text-[11px] font-bold transition shadow">도전 실행</button>`
+                  : '<span class="shrink-0 px-2 py-1.5 rounded-lg bg-slate-800 text-gray-500 text-[10.5px] font-bold">🔒 잠김</span>'}
+            </div>
+          `;
+        }).join('');
+        document.getElementById('shop-items-list').innerHTML = headerCard + stagesHtml;
       } else if (state.shopTab === 'NIGHT') {
-        document.getElementById('shop-items-list').innerHTML = NIGHTLIFE_ITEMS.map(item => {
-          const badge = '';
+        const nightTotalMonth = flex.nightMonthlyCount || 0;
+        const nightBanner = `
+          <div class="p-2.5 rounded-xl border border-pink-500/40 bg-pink-950/30 flex items-center justify-between gap-2 text-[11px]">
+            <span class="text-pink-200 font-bold">💋 이번 달 유흥·향락 이용 횟수</span>
+            <span class="px-2 py-0.5 rounded-lg bg-pink-600/40 text-pink-100 font-bold tabular-nums">${nightTotalMonth}회 <span class="text-[9.5px] text-pink-300 font-normal">(플렉스 금액 제외 · 매월 초기화)</span></span>
+          </div>
+        `;
+        document.getElementById('shop-items-list').innerHTML = nightBanner + NIGHTLIFE_ITEMS.map(item => {
+          const itemMonthCnt = (flex.nightMonthlyCounts && flex.nightMonthlyCounts[item.id]) || 0;
+          const badge = itemMonthCnt > 0
+            ? `<span class="px-1.5 py-0.5 rounded bg-pink-500/30 text-pink-200 text-[9.5px] font-bold">이번 달 ${itemMonthCnt}회</span>`
+            : '';
           return `
             <div class="p-2.5 rounded-xl border border-pink-500/35 bg-pink-950/15 flex items-center justify-between gap-2.5">
               <div class="min-w-0">
@@ -5127,15 +5409,26 @@
           ? `re-subtab-btn py-1.5 rounded-lg ${activeColor} transition`
           : `re-subtab-btn py-1.5 rounded-lg bg-card ${inactiveTxt} hover:text-white border border-border transition`;
       });
-      document.querySelectorAll('.re-batch-btn').forEach(b => {
-        const val = b.dataset.rebatch;
-        if (val === 'MAX') {
-          b.textContent = '최대';
+      const reUnitLabelEl = document.getElementById('re-qty-unit-label');
+      if (reUnitLabelEl) {
+        reUnitLabelEl.textContent = activeReTab === 'CITY' ? '×100평' : '구좌';
+      }
+      const reQtyInputEl = document.getElementById('re-qty-input');
+      const reQtyMaxBtn = document.getElementById('re-qty-max-btn');
+      const isReMax = state.reBatchSize === 'MAX';
+      if (reQtyInputEl && document.activeElement !== reQtyInputEl) {
+        if (isReMax) {
+          reQtyInputEl.value = '최대';
         } else {
-          const num = parseInt(val, 10);
-          b.textContent = activeReTab === 'CITY' ? `${(num * 100).toLocaleString()}평` : `${num.toLocaleString()}구좌`;
+          const q = Number.isFinite(state.reBatchSize) && state.reBatchSize > 0 ? Math.floor(state.reBatchSize) : 0;
+          reQtyInputEl.value = q > 0 ? (q >= 1e15 ? String(q) : q.toLocaleString()) : '';
         }
-      });
+      }
+      if (reQtyMaxBtn) {
+        reQtyMaxBtn.className = isReMax
+          ? 'px-2 py-1 rounded-lg bg-amber-600 text-white border border-amber-500 text-[10px] font-bold transition whitespace-nowrap'
+          : 'px-2 py-1 rounded-lg bg-card hover:bg-amber-900/40 text-amber-300 border border-border text-[10px] font-bold transition whitespace-nowrap';
+      }
 
       const reQ = state.reSearchQuery.trim().toLowerCase();
       const filteredRe = state.realEstate.filter(l => (l.category || 'CITY') === activeReTab && (!reQ || l.country.toLowerCase().includes(reQ) || l.city.toLowerCase().includes(reQ) || l.name.toLowerCase().includes(reQ)));
@@ -5149,8 +5442,13 @@
           ? `<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">${isCity ? (l.owned * 100).toLocaleString() + '평' : l.owned.toLocaleString() + '구좌'} 보유</span>`
           : '';
         const countryBadgeClass = l.category === 'FARM' ? 'bg-lime-500/20 text-lime-300' : l.category === 'MINE' ? 'bg-amber-500/20 text-amber-300' : 'bg-emerald-500/20 text-emerald-300';
-        const buyBtnLabel = state.reBatchSize === 'MAX' ? '최대 매수' : (isCity ? (state.reBatchSize * 100).toLocaleString() + '평 매수' : state.reBatchSize.toLocaleString() + '구좌 매수');
-        const sellBtnLabel = state.reBatchSize === 'MAX' ? '전량 매도' : (isCity ? (state.reBatchSize * 100).toLocaleString() + '평 매도' : state.reBatchSize.toLocaleString() + '구좌 매도');
+        const reQtyNum = (state.reBatchSize !== 'MAX' && Number.isFinite(state.reBatchSize) && state.reBatchSize > 0) ? Math.floor(state.reBatchSize) : 0;
+        const buyBtnLabel = state.reBatchSize === 'MAX'
+          ? '최대 매수'
+          : (reQtyNum > 0 ? (isCity ? (reQtyNum * 100).toLocaleString() + '평 매수' : reQtyNum.toLocaleString() + '구좌 매수') : '수량 입력');
+        const sellBtnLabel = state.reBatchSize === 'MAX'
+          ? '전량 매도'
+          : (reQtyNum > 0 ? (isCity ? (reQtyNum * 100).toLocaleString() + '평 매도' : reQtyNum.toLocaleString() + '구좌 매도') : '수량 입력');
         const monthlyItemIncome = calcLandMonthlyIncome(l);
 
         let buildSection = '';
@@ -5162,7 +5460,7 @@
             const buildOnlyCost = Math.round(l.price * spec.reqUnits * spec.costMult);
             const fullBuyCost = Math.round(l.price * spec.reqUnits * (1 + spec.costMult));
             const actionCost = hasLand ? buildOnlyCost : fullBuyCost;
-            const canAfford = state.cash >= actionCost;
+            const canAfford = getAvailCash() >= actionCost;
             const modeLabel = hasLand ? `🔨 보유 토지 건설 (필요 ${spec.reqPyeong.toLocaleString()}평)` : `🏢 토지+건물 일괄 매수 (필요 ${spec.reqPyeong.toLocaleString()}평 포함)`;
             return `
               <div class="flex items-center justify-between gap-1.5 py-1 border-t border-border/40 text-[10.5px]">
@@ -5311,7 +5609,7 @@
       const upcomingList = (Array.isArray(state.upcomingEvents) && state.upcomingEvents.length > 0)
         ? state.upcomingEvents
         : (state.upcomingEvent ? [state.upcomingEvent] : []);
-      if (state.oracleRevealed && upcomingList.length > 0) {
+      if (state.oracleRevealed) {
         const activeUps = upcomingList.filter(u => u && u.kind !== 'NONE' && u.ev);
         const timingLines = [];
         if (state.marketMomentum) {
@@ -5582,6 +5880,9 @@
           corpCash: Number.isFinite(ss.corpCash) && ss.corpCash > 0 ? ss.corpCash : bs.corpCash,
           synergyBonus: Number.isFinite(ss.synergyBonus) ? ss.synergyBonus : bs.synergyBonus,
           mergedCount: Number.isFinite(ss.mergedCount) && ss.mergedCount >= 0 ? Math.floor(ss.mergedCount) : bs.mergedCount,
+          peakPrice: Number.isFinite(ss.peakPrice) && ss.peakPrice > 0 ? Math.max(safePrice, ss.peakPrice) : safePrice,
+          deficitMonths: Number.isFinite(ss.deficitMonths) && ss.deficitMonths >= 0 ? Math.floor(ss.deficitMonths) : 0,
+          delistReason: typeof ss.delistReason === 'string' ? ss.delistReason : null,
           delistWarning: !!ss.delistWarning,
           flash: null
         };
@@ -5619,6 +5920,9 @@
           corpCash: Number.isFinite(ss.corpCash) && ss.corpCash > 0 ? ss.corpCash : Math.max(2000000, Math.round(safePrice * safeShares * 0.02)),
           synergyBonus: Number.isFinite(ss.synergyBonus) ? ss.synergyBonus : 0,
           mergedCount: Number.isFinite(ss.mergedCount) && ss.mergedCount >= 0 ? Math.floor(ss.mergedCount) : 0,
+          peakPrice: Number.isFinite(ss.peakPrice) && ss.peakPrice > 0 ? Math.max(safePrice, ss.peakPrice) : safePrice,
+          deficitMonths: Number.isFinite(ss.deficitMonths) && ss.deficitMonths >= 0 ? Math.floor(ss.deficitMonths) : 0,
+          delistReason: typeof ss.delistReason === 'string' ? ss.delistReason : null,
           delistWarning: !!ss.delistWarning
         });
       }
@@ -5707,6 +6011,14 @@
           if (Number.isFinite(n) && n > 0) safeFlexCounts[k] = n;
         }
       }
+      const safeNightMonthlyCounts = {};
+      if (raw.flexStats && raw.flexStats.nightMonthlyCounts && typeof raw.flexStats.nightMonthlyCounts === 'object' && !Array.isArray(raw.flexStats.nightMonthlyCounts)) {
+        for (const [k, v] of Object.entries(raw.flexStats.nightMonthlyCounts)) {
+          if (k === '__proto__' || k === 'constructor' || k === 'prototype') continue;
+          const n = Math.floor(Number(v));
+          if (Number.isFinite(n) && n > 0) safeNightMonthlyCounts[k] = n;
+        }
+      }
 
       const nextState = {
         ...base,
@@ -5715,6 +6027,7 @@
         cash: Number.isFinite(raw.cash) && raw.cash >= 0 ? Math.round(raw.cash) : base.cash,
         loan: Number.isFinite(raw.loan) && raw.loan >= 0 ? Math.round(raw.loan) : base.loan,
         prevNetWorth: Number.isFinite(raw.prevNetWorth) ? raw.prevNetWorth : 0,
+        cashDust: Number.isFinite(raw.cashDust) ? raw.cashDust : 0,
         oracleTokens: Number.isFinite(raw.oracleTokens) && raw.oracleTokens >= 0 ? Math.floor(raw.oracleTokens) : base.oracleTokens,
         oracleRevealed: !!raw.oracleRevealed,
         selectedStockId: typeof raw.selectedStockId === 'string' ? raw.selectedStockId : base.selectedStockId,
@@ -5744,16 +6057,21 @@
         memos: safeMemos,
         cosmicStage: Number.isFinite(raw.cosmicStage) ? Math.max(0, Math.min(COSMIC_PROJECTS.length, Math.floor(raw.cosmicStage))) : 0,
         gateStage: Number.isFinite(raw.gateStage) ? Math.max(0, Math.min(GATE_PROJECTS.length, Math.floor(raw.gateStage))) : 0,
+        darkStage: Number.isFinite(raw.darkStage) ? Math.max(0, Math.min(DARK_PROJECTS.length, Math.floor(raw.darkStage))) : 0,
         cosmicRaidDay: Number.isFinite(raw.cosmicRaidDay) && raw.cosmicRaidDay >= 0 ? Math.floor(raw.cosmicRaidDay) : 0,
         gateRaidDay: Number.isFinite(raw.gateRaidDay) && raw.gateRaidDay >= 0 ? Math.floor(raw.gateRaidDay) : 0,
+        darkRaidDay: Number.isFinite(raw.darkRaidDay) && raw.darkRaidDay >= 0 ? Math.floor(raw.darkRaidDay) : 0,
         gambleTab: ['DICE', 'GACHA'].includes(raw.gambleTab) ? raw.gambleTab : 'DICE',
         qtyBasis: ['BUY', 'SELL'].includes(raw.qtyBasis) ? raw.qtyBasis : 'BUY',
+        reBatchSize: raw.reBatchSize === 'MAX' ? 'MAX' : (Number.isFinite(raw.reBatchSize) && raw.reBatchSize > 0 ? Math.floor(raw.reBatchSize) : 1),
         gachaMedals: Array.isArray(raw.gachaMedals) ? [...new Set(raw.gachaMedals)] : [],
         gachaHistory: Array.isArray(raw.gachaHistory) ? raw.gachaHistory.slice(0, 12) : [],
         flexStats: {
           bioAge: Number.isFinite(raw.flexStats?.bioAge) ? Math.max(1, Math.floor(raw.flexStats.bioAge)) : 30,
           totalSpent: Number.isFinite(raw.flexStats?.totalSpent) && raw.flexStats.totalSpent >= 0 ? raw.flexStats.totalSpent : 0,
-          counts: safeFlexCounts
+          counts: safeFlexCounts,
+          nightMonthlyCount: Number.isFinite(raw.flexStats?.nightMonthlyCount) && raw.flexStats.nightMonthlyCount >= 0 ? Math.floor(raw.flexStats.nightMonthlyCount) : 0,
+          nightMonthlyCounts: safeNightMonthlyCounts
         }
       };
 
@@ -5770,7 +6088,7 @@
         nextState.upcomingEvent = raw.upcomingEvent;
       } else {
         nextState.upcomingEvents = prepareNextDayEvents(nextState.day + 1);
-        nextState.upcomingEvent = nextState.upcomingEvents[0] || null;
+        nextState.upcomingEvent = nextState.upcomingEvents[0] || { kind: 'NONE', ev: null, durationDays: 0, targetName: '특이사항 없음', hintText: '다음 달은 별도 공시 없이 일반 장세가 예상됩니다.' };
       }
       return nextState;
     }
@@ -5922,7 +6240,7 @@
         try { localStorage.removeItem(AUTOSAVE_KEY); } catch (e) {}
         state = createInitialState();
         state.upcomingEvents = prepareNextDayEvents(state.day + 1);
-        state.upcomingEvent = state.upcomingEvents[0] || null;
+        state.upcomingEvent = state.upcomingEvents[0] || { kind: 'NONE', ev: null, durationDays: 0, targetName: '특이사항 없음', hintText: '다음 달은 별도 공시 없이 일반 장세가 예상됩니다.' };
         saveAutoStateNow();
         closeModal();
         syncUiControlsToState();
@@ -6080,7 +6398,7 @@
           totalPnl += pnl;
           totalReturn += Math.max(0, Math.round(p.margin + pnl));
         }
-        state.cash += totalReturn;
+        adjustCash(totalReturn);
         state.positions = [];
         SoundFX.sell();
         showToast(`📉 롱/숏 포지션 ${count}건 일괄 청산 완료! (손익 ${totalPnl >= 0 ? '+' : ''}${formatKRW(totalPnl)})`, totalPnl >= 0 ? 'buy' : 'sell');
@@ -6096,7 +6414,7 @@
           if (s) totalProceeds += s.price * h.qty;
           delete state.holdings[id];
         }
-        state.cash += totalProceeds;
+        adjustCash(totalProceeds);
         SoundFX.sell();
         showToast(`💰 보유 현물 ${entries.length}종목 전량 매도 완료! (+${formatKRW(totalProceeds)})`, 'sell');
         renderAll();
@@ -6191,7 +6509,7 @@
         if (amt <= 0) { SoundFX.error(); showToast('올바른 대출 금액을 입력하세요.', 'warn'); return; }
         if (amt > avail) { SoundFX.error(); showToast(`대출 가능 한도(${formatKRW(avail)})를 초과했습니다.`, 'warn'); return; }
         state.loan += amt;
-        state.cash += amt;
+        adjustCash(amt);
         SoundFX.buy();
         showToast(`🏦 ${formatKRW(amt)} 대출 실행 완료!`, 'info');
         renderAll();
@@ -6200,10 +6518,10 @@
       document.getElementById('btn-repay-loan').addEventListener('click', () => {
         const amt = Math.floor(Number(document.getElementById('input-loan-amt').value) || 0);
         if (state.loan <= 0) { showToast('상환할 대출금이 없습니다.', 'info'); return; }
-        const pay = Math.min(amt, state.loan, state.cash);
+        const pay = Math.min(amt, state.loan, getAvailCash());
         if (pay <= 0) { SoundFX.error(); showToast('상환할 현금 또는 금액을 확인하세요.', 'warn'); return; }
         state.loan -= pay;
-        state.cash -= pay;
+        adjustCash(-pay);
         SoundFX.sell();
         showToast(`🏦 대출 원금 ${formatKRW(pay)} 상환 완료!`, 'info');
         renderAll();
@@ -6211,10 +6529,10 @@
 
       document.getElementById('btn-repay-all-loan').addEventListener('click', () => {
         if (state.loan <= 0) { showToast('상환할 대출금이 없습니다.', 'info'); return; }
-        const pay = Math.min(state.loan, state.cash);
+        const pay = Math.min(state.loan, getAvailCash());
         if (pay <= 0) { SoundFX.error(); showToast('보유 현금이 부족합니다.', 'warn'); return; }
         state.loan -= pay;
-        state.cash -= pay;
+        adjustCash(-pay);
         SoundFX.sell();
         showToast(`🏦 ${formatKRW(pay)} 상환 완료!`, 'info');
         renderAll();
@@ -6237,7 +6555,7 @@
           const baseInc = calcCosmicMonthlyIncome();
           const mult = (st >= 9 ? 2.0 : (st >= 5 ? 1.5 : 1.0)) * (1.2 + Math.random() * 1.3);
           const reward = Math.min(1e250, Math.round(baseInc * mult));
-          state.cash = Math.min(1e250, state.cash + reward);
+          adjustCash(reward);
           let extraMsg = '';
           if (Math.random() < 0.35) {
             state.oracleTokens += 1;
@@ -6257,7 +6575,7 @@
           const baseInc = calcGateMonthlyIncome();
           const mult = (st >= 12 ? 2.0 : (st >= 7 ? 1.5 : 1.0)) * (st >= 3 ? 1.25 : 1.0) * (1.3 + Math.random() * 1.4);
           const reward = Math.min(1e250, Math.round(baseInc * mult));
-          state.cash = Math.min(1e250, state.cash + reward);
+          adjustCash(reward);
           let extraMsg = '';
           if (Math.random() < 0.35) {
             state.oracleTokens += 1;
@@ -6269,17 +6587,37 @@
           return;
         }
 
+        const darkRaidBtn = e.target.closest('.dark-raid-btn');
+        if (darkRaidBtn) {
+          const st = Math.max(0, Math.min(DARK_PROJECTS.length, state.darkStage || 0));
+          if (st <= 0 || state.darkRaidDay === state.day) return;
+          state.darkRaidDay = state.day;
+          const baseInc = calcDarkMonthlyIncome();
+          const mult = (st >= 20 ? 2.0 : (st >= 5 ? 1.35 : 1.0)) * (1.25 + Math.random() * 1.35);
+          const reward = Math.min(1e250, Math.round(baseInc * mult));
+          adjustCash(reward);
+          let extraMsg = '';
+          if (Math.random() < 0.35) {
+            state.oracleTokens += 1;
+            extraMsg = ' + 🔮 예지권 +1 획득!';
+          }
+          SoundFX.buy();
+          showToast(`🌑 [심연 순찰 생환] 악마 유물·전리품 정산! +${formatKRW(reward)}${extraMsg}`, 'buy');
+          renderAll();
+          return;
+        }
+
         const cosmicBtn = e.target.closest('.buy-cosmic-btn');
         if (cosmicBtn) {
           const nextStage = parseInt(cosmicBtn.dataset.cosmicStage, 10);
           const proj = COSMIC_PROJECTS.find(p => p.stage === nextStage);
           if (!proj || (state.cosmicStage || 0) + 1 !== proj.stage) return;
-          if (state.cash < proj.cost) {
+          if (getAvailCash() < proj.cost) {
             SoundFX.error();
             showToast(`자금이 부족합니다! (${formatKRW(proj.cost)} 필요)`, 'warn');
             return;
           }
-          state.cash -= proj.cost;
+          adjustCash(-proj.cost);
           state.cosmicStage = proj.stage;
           if (!state.flexStats) state.flexStats = { bioAge: 30, totalSpent: 0, counts: {} };
           state.flexStats.totalSpent += proj.cost;
@@ -6294,12 +6632,12 @@
           const nextStage = parseInt(gateBtn.dataset.gateStage, 10);
           const proj = GATE_PROJECTS.find(p => p.stage === nextStage);
           if (!proj || (state.gateStage || 0) + 1 !== proj.stage) return;
-          if (state.cash < proj.cost) {
+          if (getAvailCash() < proj.cost) {
             SoundFX.error();
             showToast(`자금이 부족합니다! (${formatKRW(proj.cost)} 필요)`, 'warn');
             return;
           }
-          state.cash -= proj.cost;
+          adjustCash(-proj.cost);
           state.gateStage = proj.stage;
           if (!state.flexStats) state.flexStats = { bioAge: 30, totalSpent: 0, counts: {} };
           state.flexStats.totalSpent += proj.cost;
@@ -6309,19 +6647,43 @@
           return;
         }
 
+        const darkBtn = e.target.closest('.buy-dark-btn');
+        if (darkBtn) {
+          const nextStage = parseInt(darkBtn.dataset.darkStage, 10);
+          const proj = DARK_PROJECTS.find(p => p.stage === nextStage);
+          if (!proj || (state.darkStage || 0) + 1 !== proj.stage) return;
+          if (getAvailCash() < proj.cost) {
+            SoundFX.error();
+            showToast(`자금이 부족합니다! (${formatKRW(proj.cost)} 필요)`, 'warn');
+            return;
+          }
+          adjustCash(-proj.cost);
+          state.darkStage = proj.stage;
+          if (!state.flexStats) state.flexStats = { bioAge: 30, totalSpent: 0, counts: {} };
+          state.flexStats.totalSpent += proj.cost;
+          SoundFX.buy();
+          showToast(`🌑 [${proj.name} 생존!] 칭호 '${proj.titleRank}' 획득!`, 'buy');
+          renderAll();
+          return;
+        }
+
         const flexBtn = e.target.closest('.buy-flex-btn');
         if (flexBtn) {
           const item = REPEATABLE_FLEX_ITEMS.find(i => i.id === flexBtn.dataset.buyFlex) || SPECIAL_REPEATABLE_ITEMS.find(i => i.id === flexBtn.dataset.buyFlex);
           if (!item) return;
-          if (state.cash < item.price) {
+          if (getAvailCash() < item.price) {
             SoundFX.error();
             showToast(`자금이 부족합니다! (${formatKRW(item.price)} 필요)`, 'warn');
             return;
           }
-          state.cash -= item.price;
-          if (!state.flexStats) state.flexStats = { bioAge: 30, totalSpent: 0, counts: {} };
-          state.flexStats.totalSpent += item.price;
-          if (item.category !== 'NIGHT') {
+          adjustCash(-item.price);
+          if (!state.flexStats) state.flexStats = { bioAge: 30, totalSpent: 0, counts: {}, nightMonthlyCount: 0, nightMonthlyCounts: {} };
+          if (item.category === 'NIGHT') {
+            state.flexStats.nightMonthlyCount = (state.flexStats.nightMonthlyCount || 0) + 1;
+            if (!state.flexStats.nightMonthlyCounts) state.flexStats.nightMonthlyCounts = {};
+            state.flexStats.nightMonthlyCounts[item.id] = (state.flexStats.nightMonthlyCounts[item.id] || 0) + 1;
+          } else {
+            state.flexStats.totalSpent += item.price;
             state.flexStats.counts[item.id] = (state.flexStats.counts[item.id] || 0) + 1;
           }
           if (item.ageDelta) state.flexStats.bioAge = Math.max(1, state.flexStats.bioAge + item.ageDelta);
@@ -6338,7 +6700,9 @@
             ? ` (현재 신체나이 ${state.flexStats.bioAge}세)`
             : item.category === 'COLLECTION'
               ? ` (보유 ${state.flexStats.counts[item.id]}점)`
-              : '';
+              : item.category === 'NIGHT'
+                ? ` (이번 달 ${state.flexStats.nightMonthlyCount}회째)`
+                : '';
           showToast(`${pickedToast}${extra}${bonusMsg}`, 'buy');
           renderAll();
           return;
@@ -6350,7 +6714,7 @@
           const curCnt = (state.flexStats?.counts && state.flexStats.counts[item?.id]) || 0;
           if (!item || curCnt <= 0) return;
           const proceeds = Math.round(item.price * 0.70);
-          state.cash = Math.min(1e250, state.cash + proceeds);
+          adjustCash(proceeds);
           state.flexStats.counts[item.id] = curCnt - 1;
           SoundFX.sell();
           showToast(`💎 [${item.name}] 경매 매각 완료 (+${formatKRW(proceeds)} · 잔여 ${curCnt - 1}점)`, 'sell');
@@ -6362,12 +6726,12 @@
         if (!btn) return;
         const item = SHOP_ITEMS.find(i => i.id === btn.dataset.buyShop);
         if (!item || hasShopItem(item.id)) return;
-        if (state.cash < item.price) {
+        if (getAvailCash() < item.price) {
           SoundFX.error();
           showToast(`자금이 부족합니다! (${formatKRW(item.price)} 필요)`, 'warn');
           return;
         }
-        state.cash -= item.price;
+        adjustCash(-item.price);
         state.ownedShopItems.push(item.id);
         SoundFX.buy();
         showToast(`🛸 [구매 완료] ${item.name} 패시브 버프가 영구 활성화되었습니다!`, 'buy');
@@ -6386,12 +6750,16 @@
           const s = getStock(state.selectedStockId);
           if (!s) return;
           const price = state.orderMode === 'LIMIT'
-            ? (parseInt(document.getElementById('input-limit-price').value, 10) || s.price)
+            ? (parseQtyInput(document.getElementById('input-limit-price').value) || s.price)
             : s.price;
+          const availCash = getAvailCash();
           if (state.orderMode === 'MARGIN') {
-            document.getElementById('input-qty').value = Math.max(10000, Math.floor(state.cash * pct));
+            document.getElementById('input-qty').value = Math.max(10000, Math.floor(availCash * pct));
           } else {
-            let maxBuy = Math.floor(state.cash / price);
+            let maxBuy = Math.floor(availCash / price);
+            if (maxBuy > 0 && Math.round(price * maxBuy) > availCash) {
+              maxBuy = Math.max(0, Math.floor(maxBuy * 0.999999999999999));
+            }
             if (s.totalShares > 0) {
               const remainShares = Math.max(0, Math.floor(s.totalShares - (state.holdings[s.id]?.qty || 0)));
               maxBuy = Math.min(maxBuy, remainShares);
@@ -6407,7 +6775,7 @@
 
       function openMarginPosition(side) {
         const s = getStock(state.selectedStockId);
-        const margin = Math.floor(Number(document.getElementById('input-qty').value) || 0);
+        const margin = parseQtyInput(document.getElementById('input-qty').value);
         if (!s || margin <= 0) {
           SoundFX.error();
           showToast('투입할 증거금을 올바르게 입력하세요.', 'warn');
@@ -6418,12 +6786,12 @@
           showToast('상폐 예고(정리매매) 종목은 신규 레버리지 진입이 제한됩니다.', 'warn');
           return;
         }
-        if (margin > state.cash) {
+        if (margin > getAvailCash()) {
           SoundFX.error();
           showToast('보유 현금이 부족합니다.', 'warn');
           return;
         }
-        state.cash -= margin;
+        adjustCash(-margin);
         const notional = margin * state.selectedLeverage;
         const qty = notional / s.price;
         state.positions.push({
@@ -6443,14 +6811,14 @@
       }
 
       document.getElementById('btn-buy').addEventListener('click', () => {
-        const qty = parseInt(document.getElementById('input-qty').value, 10);
+        const qty = parseQtyInput(document.getElementById('input-qty').value);
         if (state.orderMode === 'MARGIN') openMarginPosition('LONG');
         else if (state.orderMode === 'LIMIT') placeLimitOrder('BUY');
         else executeTrade(state.selectedStockId, 'BUY', qty);
       });
 
       document.getElementById('btn-sell').addEventListener('click', () => {
-        const qty = parseInt(document.getElementById('input-qty').value, 10);
+        const qty = parseQtyInput(document.getElementById('input-qty').value);
         if (state.orderMode === 'MARGIN') openMarginPosition('SHORT');
         else if (state.orderMode === 'LIMIT') placeLimitOrder('SELL');
         else executeTrade(state.selectedStockId, 'SELL', qty);
@@ -6483,7 +6851,7 @@
         const s = getStock(p.stockId);
         const pnl = s ? (p.side === 'LONG' ? (s.price - p.entryPrice) * p.qty : (p.entryPrice - s.price) * p.qty) : 0;
         const payout = Math.max(0, Math.round(p.margin + pnl));
-        state.cash += payout;
+        adjustCash(payout);
         state.positions.splice(idx, 1);
         SoundFX.sell();
         showToast(`포지션 청산 완료: ${formatKRW(payout)} 회수 (${pnl >= 0 ? '+' : ''}${formatKRW(pnl)})`, pnl >= 0 ? 'buy' : 'sell');
@@ -6495,19 +6863,35 @@
         renderRightPanel();
       });
 
-      document.getElementById('re-batch-group').addEventListener('click', (e) => {
-        const btn = e.target.closest('.re-batch-btn');
-        if (!btn) return;
-        const val = btn.dataset.rebatch;
-        state.reBatchSize = val === 'MAX' ? 'MAX' : parseInt(val, 10);
-        document.querySelectorAll('.re-batch-btn').forEach(b => {
-          const isMax = b.dataset.rebatch === 'MAX';
-          b.className = b === btn
-            ? 're-batch-btn px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold'
-            : `re-batch-btn px-1.5 py-0.5 rounded bg-card ${isMax ? 'text-amber-300' : 'text-gray-300'} border border-border text-[10px] font-bold`;
+      const reQtyInput = document.getElementById('re-qty-input');
+      const reQtyMaxBtn = document.getElementById('re-qty-max-btn');
+      if (reQtyInput) {
+        reQtyInput.addEventListener('focus', () => {
+          if (state.reBatchSize === 'MAX' || reQtyInput.value === '최대') {
+            reQtyInput.select();
+          }
         });
-        renderRightPanel();
-      });
+        reQtyInput.addEventListener('input', (e) => {
+          const raw = String(e.target.value || '').trim();
+          if (raw === '최대') {
+            state.reBatchSize = 'MAX';
+          } else {
+            state.reBatchSize = parseQtyInput(raw);
+          }
+          renderRightPanel();
+        });
+      }
+      if (reQtyMaxBtn) {
+        reQtyMaxBtn.addEventListener('click', () => {
+          if (state.reBatchSize === 'MAX') {
+            const parsed = reQtyInput ? parseQtyInput(reQtyInput.value) : 0;
+            state.reBatchSize = parsed > 0 ? parsed : 1;
+          } else {
+            state.reBatchSize = 'MAX';
+          }
+          renderRightPanel();
+        });
+      }
 
       const reSubtabGroup = document.getElementById('re-subtab-group');
       if (reSubtabGroup) {
@@ -6529,12 +6913,12 @@
           const cost = hasLand
             ? Math.round(land.price * spec.reqUnits * spec.costMult)
             : Math.round(land.price * spec.reqUnits * (1 + spec.costMult));
-          if (state.cash < cost) {
+          if (getAvailCash() < cost) {
             SoundFX.error();
             showToast(`${hasLand ? '건설' : '일괄 매수'} 자금이 부족합니다! (${formatKRW(cost)} 필요)`, 'warn');
             return;
           }
-          state.cash -= cost;
+          adjustCash(-cost);
           if (hasLand) land.owned -= spec.reqUnits;
           if (!land.buildings) land.buildings = { large: 0, landmark: 0, mega: 0 };
           land.buildings[spec.key] = (land.buildings[spec.key] || 0) + 1;
@@ -6550,7 +6934,7 @@
           const spec = CITY_BUILDINGS[buildSellBtn.dataset.buildSellType];
           if (!land || !spec || land.category !== 'CITY' || !land.buildings || (land.buildings[spec.key] || 0) <= 0) return;
           const proceeds = Math.round(land.price * spec.reqUnits * spec.valMult);
-          state.cash += proceeds;
+          adjustCash(proceeds);
           land.buildings[spec.key] -= 1;
           SoundFX.sell();
           showToast(`${spec.icon} [${land.city}] ${spec.name} 1채 매도 (+${formatKRW(proceeds)})`, 'sell');
@@ -6572,15 +6956,28 @@
         if (buyBtn) {
           const land = state.realEstate.find(l => l.id === buyBtn.dataset.reBuy);
           if (!land) return;
-          const maxAfford = Math.floor(state.cash / land.price);
-          const count = state.reBatchSize === 'MAX' ? maxAfford : Math.min(state.reBatchSize, maxAfford);
+          const reqQty = state.reBatchSize === 'MAX'
+            ? Infinity
+            : (Number.isFinite(state.reBatchSize) && state.reBatchSize > 0
+                ? Math.floor(state.reBatchSize)
+                : parseQtyInput(document.getElementById('re-qty-input')?.value));
+          if (state.reBatchSize !== 'MAX' && reqQty <= 0) {
+            SoundFX.error();
+            showToast('매수할 수량을 1 이상 입력하세요.', 'warn');
+            return;
+          }
+          let maxAfford = Math.floor(getAvailCash() / land.price);
+          if (maxAfford > 0 && Math.round(land.price * maxAfford) > getAvailCash()) {
+            maxAfford = Math.max(0, Math.floor(maxAfford * 0.999999999999999));
+          }
+          const count = state.reBatchSize === 'MAX' ? maxAfford : Math.min(reqQty, maxAfford);
           if (count <= 0) {
             SoundFX.error();
             showToast('매수 자금이 부족합니다.', 'warn');
             return;
           }
           const cost = land.price * count;
-          state.cash -= cost;
+          adjustCash(-cost);
           land.avgPrice = Math.round(((land.owned * land.avgPrice) + cost) / (land.owned + count));
           land.owned += count;
           if (land.category === 'FARM') syncFarmAlloc(land);
@@ -6592,9 +6989,20 @@
         } else if (sellBtn) {
           const land = state.realEstate.find(l => l.id === sellBtn.dataset.reSell);
           if (!land || land.owned <= 0) return;
-          const count = state.reBatchSize === 'MAX' ? land.owned : Math.min(state.reBatchSize, land.owned);
+          const reqQty = state.reBatchSize === 'MAX'
+            ? land.owned
+            : (Number.isFinite(state.reBatchSize) && state.reBatchSize > 0
+                ? Math.floor(state.reBatchSize)
+                : parseQtyInput(document.getElementById('re-qty-input')?.value));
+          if (state.reBatchSize !== 'MAX' && reqQty <= 0) {
+            SoundFX.error();
+            showToast('매도할 수량을 1 이상 입력하세요.', 'warn');
+            return;
+          }
+          const count = state.reBatchSize === 'MAX' ? land.owned : Math.min(reqQty, land.owned);
+          if (count <= 0) return;
           const proceeds = land.price * count;
-          state.cash += proceeds;
+          adjustCash(proceeds);
           land.owned -= count;
           if (land.category === 'FARM') syncFarmAlloc(land);
           if (land.owned === 0) land.avgPrice = 0;
@@ -6950,7 +7358,7 @@
         input.value = MAX_BET;
         showToast('최대 베팅 한도는 10.0억원입니다.', 'warn');
       }
-      if (bet > state.cash) {
+      if (bet > getAvailCash()) {
         SoundFX.error();
         showToast('보유 현금이 부족합니다.', 'warn');
         return null;
@@ -6962,7 +7370,7 @@
       const bet = getValidatedBet();
       if (!bet) return;
 
-      state.cash -= bet;
+      adjustCash(-bet);
       const roll = Math.floor(Math.random() * 6) + 1;
       const diceIcons = ['', '⚀', '⚁', '⚂', '⚃', '⚄', '⚅'];
       document.getElementById('dice-face').textContent = diceIcons[roll];
@@ -6982,8 +7390,9 @@
 
       const badge = document.getElementById('dice-result-badge');
       if (won) {
-        const payout = Math.round(bet * mult);
-        state.cash += payout;
+        const gateBonus = (state.gateStage || 0) >= 3 ? 1.25 : 1;
+        const payout = Math.round(bet * mult * gateBonus);
+        adjustCash(payout);
         badge.textContent = `눈 ${roll} 당첨! +${formatKRW(payout - bet)}`;
         badge.className = 'text-xs font-bold text-red-400';
         SoundFX.buy();
@@ -7034,12 +7443,12 @@
           const count = parseInt(gachaBtn.dataset.gachaCnt, 10) || 1;
           if (!tier) return;
           const totalCost = tier.cost * count;
-          if (state.cash < totalCost) {
+          if (getAvailCash() < totalCost) {
             SoundFX.error();
             showToast(`자금이 부족합니다! (${formatKRW(totalCost)} 필요)`, 'warn');
             return;
           }
-          state.cash -= totalCost;
+          adjustCash(-totalCost);
           if (!state.flexStats) state.flexStats = { bioAge: 30, totalSpent: 0, counts: {} };
           state.flexStats.totalSpent += totalCost;
           if (!state.gachaMedals) state.gachaMedals = [];
@@ -7087,7 +7496,7 @@
               state.gachaHistory.unshift({ isJackpot: false, text: `[${tier.name}] 🗑️ 꽝 (${pick(trashNames)})` });
             }
           }
-          state.cash += totalCashBack;
+          adjustCash(totalCashBack);
           state.oracleTokens += totalOracle;
           if (state.gachaHistory.length > 12) state.gachaHistory = state.gachaHistory.slice(0, 12);
 
@@ -7144,7 +7553,7 @@
         const bet = getValidatedBet();
         if (!bet) return;
 
-        state.cash -= bet;
+        adjustCash(-bet);
         const pool = Array.from({ length: 45 }, (_, i) => i + 1);
         const drawn = [];
         while (drawn.length < 6) {
@@ -7156,8 +7565,9 @@
         const matches = state.lottoPicked.filter(n => drawn.includes(n));
         const multMap = { 2: 1.5, 3: 3, 4: 10, 5: 50, 6: 500 };
         const mult = multMap[matches.length] || 0;
-        const payout = Math.round(bet * mult);
-        if (payout > 0) state.cash += payout;
+        const gateBonus = (state.gateStage || 0) >= 3 ? 1.25 : 1;
+        const payout = Math.round(bet * mult * gateBonus);
+        if (payout > 0) adjustCash(payout);
 
         const resBox = document.getElementById('lotto-result-box');
         resBox.classList.remove('hidden');
@@ -7191,7 +7601,7 @@
       if (!restored) {
         state = createInitialState();
         state.upcomingEvents = prepareNextDayEvents(state.day + 1);
-        state.upcomingEvent = state.upcomingEvents[0] || null;
+        state.upcomingEvent = state.upcomingEvents[0] || { kind: 'NONE', ev: null, durationDays: 0, targetName: '특이사항 없음', hintText: '다음 달은 별도 공시 없이 일반 장세가 예상됩니다.' };
       }
       bindEvents();
       bindGambleEvents();
