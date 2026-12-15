@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="ko" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="상한가 라이프" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b0f19" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ef4444'/%3E%3Cstop offset='100%25' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='118' font-size='88' font-weight='bold' text-anchor='middle' fill='white' font-family='sans-serif'%3E%EC%83%81%3C/text%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23ef4444'/%3E%3Cstop offset='100%25' stop-color='%23f97316'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Ctext x='90' y='118' font-size='88' font-weight='bold' text-anchor='middle' fill='white' font-family='sans-serif'%3E%EC%83%81%3C/text%3E%3C/svg%3E" />
+  <title>상한가 라이프 MVP — 주식 투자 시뮬레이션</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Pretendard', '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            bg: '#0b0f19',
+            panel: '#111827',
+            card: '#1a2234',
+            border: '#263147',
+            up: '#ef4444',
+            down: '#3b82f6',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #0b0f19;
+      color: #f3f4f6;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    @keyframes pulse-flash-up {
+      0% { background-color: rgba(239, 68, 68, 0.28); }
+      100% { background-color: transparent; }
+    }
+    @keyframes pulse-flash-down {
+      0% { background-color: rgba(59, 130, 246, 0.28); }
+      100% { background-color: transparent; }
+    }
+    .flash-up { animation: pulse-flash-up 0.6s ease-out; }
+    .flash-down { animation: pulse-flash-down 0.6s ease-out; }
+    html, body {
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+      overscroll-behavior-y: contain;
+    }
+    .ios-header-safe {
+      padding-top: max(0.625rem, env(safe-area-inset-top));
+    }
+    .ios-bottom-safe {
+      padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+    }
+    @media (max-width: 1023px) {
+      .mobile-col-hidden { display: none !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-bg text-gray-100 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Top Header & Macro Ticker -->
+  <header class="sticky top-0 z-30 bg-panel/95 backdrop-blur border-b border-border px-3 py-2.5 lg:px-5 ios-header-safe">
+    <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand & Day -->
+      <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-red-500 to-orange-500 flex items-center justify-center font-bold text-white shadow-lg shadow-red-500/20">
+            상
+          </div>
+          <div>
+            <h1 class="text-sm sm:text-base font-bold tracking-tight text-white leading-tight flex items-center flex-wrap gap-1.5"><span>상한가 라이프</span><span class="text-[11px] font-medium px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300">MVP</span><span id="header-rank-badge" class="inline-flex items-center flex-wrap gap-1"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-500/40 text-amber-300">💼 개인 투자자</span></span></h1>
+            <p class="text-xs text-gray-400 tabular-nums" id="date-display">1개월차 · 2026년 01월</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Macro Indicators & Net Worth -->
+      <div class="flex flex-wrap items-center gap-3 sm:gap-5 text-xs sm:text-sm">
+        <div class="flex items-center gap-3 bg-card/80 border border-border rounded-lg px-3 py-1.5">
+          <div>
+            <span class="text-gray-400 text-[11px] block">기준금리</span>
+            <span class="font-semibold tabular-nums text-amber-300" id="macro-rate">3.25%</span>
+          </div>
+          <div class="w-px h-6 bg-border"></div>
+          <div>
+            <span class="text-gray-400 text-[11px] block">원/달러</span>
+            <span class="font-semibold tabular-nums text-emerald-300" id="macro-fx">1,380원</span>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 bg-purple-950/40 border border-purple-500/40 rounded-lg px-2.5 py-1.5">
+          <div>
+            <span class="text-purple-300/80 text-[10px] block">예지권</span>
+            <span class="font-bold tabular-nums text-purple-200 text-xs sm:text-sm" id="header-oracle-count">🔮 2개</span>
+          </div>
+          <button id="btn-cheat-oracle" class="px-2 py-1 rounded bg-purple-600 hover:bg-purple-500 active:scale-95 text-white text-[11px] font-bold transition shadow" title="치트: 예지권 +10 획득">
+            +10 치트
+          </button>
+        </div>
+
+        <div class="bg-card/80 border border-border rounded-lg px-3 py-1.5 text-right">
+          <span class="text-gray-400 text-[11px] block">보유 현금</span>
+          <span class="font-bold tabular-nums text-emerald-300 text-sm sm:text-base" id="header-cash">10,000,000원</span>
+        </div>
+
+        <div class="bg-card/80 border border-border rounded-lg px-3 py-1.5 text-right">
+          <span class="text-gray-400 text-[11px] block">총 순자산 <span class="text-gray-500 text-[10px]">(전월 대비)</span></span>
+          <div class="flex items-baseline gap-1.5">
+            <span class="font-bold tabular-nums text-white text-sm sm:text-base" id="header-networth">0원</span>
+            <span class="text-xs font-semibold tabular-nums" id="header-return">0.00%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Time Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btn-next-day" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 active:scale-95 text-white text-xs sm:text-sm font-semibold transition flex items-center gap-1 shadow">
+          <span>+1개월</span>
+        </button>
+        <button id="btn-next-3days" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-700 border border-border text-gray-200 text-xs sm:text-sm font-medium transition active:scale-95">
+          +3개월
+        </button>
+        <button id="btn-next-week" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-700 border border-border text-gray-200 text-xs sm:text-sm font-medium transition active:scale-95">
+          +6개월
+        </button>
+        <button id="btn-autoplay" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-slate-700 border border-border text-gray-200 text-xs sm:text-sm font-medium transition active:scale-95" title="자동 진행 켜기/끄기">
+          ▶ 자동
+        </button>
+        <button id="btn-sound" class="p-1.5 rounded-lg bg-card hover:bg-slate-700 border border-border text-gray-300 text-xs transition" title="효과음 켜기/끄기">
+          🔊
+        </button>
+        <button id="btn-save-file" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-emerald-950/60 border border-border hover:border-emerald-500/40 text-gray-200 hover:text-emerald-300 text-xs font-medium transition active:scale-95" title="현재 진행상황을 JSON 파일로 저장">
+          💾 저장
+        </button>
+        <button id="btn-load-file" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-sky-950/60 border border-border hover:border-sky-500/40 text-gray-200 hover:text-sky-300 text-xs font-medium transition active:scale-95" title="저장된 JSON 세이브 파일 불러오기">
+          📂 불러오기
+        </button>
+        <input id="input-load-save" type="file" accept=".json,application/json,text/plain,*/*" class="hidden" />
+        <button id="btn-reset-modal" class="px-2.5 py-1.5 rounded-lg bg-card hover:bg-red-950/60 border border-border hover:border-red-500/40 text-gray-300 hover:text-red-300 text-xs transition" title="새 회차 시작">
+          ↻ 초기화
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Breaking News Banner -->
+  <div class="bg-panel border-b border-border px-3 py-1.5 lg:px-5">
+    <div class="max-w-[1440px] mx-auto flex items-center gap-2 text-xs sm:text-sm overflow-hidden">
+      <span class="shrink-0 px-2 py-0.5 rounded bg-red-500/20 text-red-400 font-bold text-[11px] tracking-wide">속보</span>
+      <p id="breaking-news-text" class="truncate text-gray-200 font-medium">
+        2026년 새해 증시가 개장했습니다. 뉴스와 업황을 분석해 자산을 불려보세요!
+      </p>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-3 pb-24 lg:p-4 lg:pb-4 grid grid-cols-1 lg:grid-cols-12 gap-4">
+
+    <!-- Left Column: Market & Sector Filter + Stock List -->
+    <section id="col-left" class="mobile-col-hidden lg:col-span-4 xl:col-span-3 bg-panel border border-border rounded-xl flex flex-col overflow-hidden max-h-[calc(100vh-195px)] lg:max-h-[calc(100vh-145px)]">
+      <div class="p-3 border-b border-border space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-1 rounded-lg bg-bg p-1 border border-border text-[11px] font-medium flex-1" id="market-filter-group">
+            <button data-market="ALL" class="market-btn px-2 py-0.5 rounded bg-indigo-600 text-white transition">전체</button>
+            <button data-market="FAV" class="market-btn px-2 py-0.5 rounded text-yellow-300/90 hover:text-yellow-200 transition">⭐관심 <span id="fav-count-badge" class="text-[9.5px]">0</span></button>
+            <button data-market="KOSPI" class="market-btn px-2 py-0.5 rounded text-gray-400 hover:text-white transition">코스피</button>
+            <button data-market="KOSDAQ" class="market-btn px-2 py-0.5 rounded text-gray-400 hover:text-white transition">코스닥</button>
+            <button data-market="NASDAQ" class="market-btn px-2 py-0.5 rounded text-gray-400 hover:text-white transition">나스닥</button>
+            <button data-market="NYSE" class="market-btn px-2 py-0.5 rounded text-gray-400 hover:text-white transition">뉴욕</button>
+            <button data-market="EUR" class="market-btn px-2 py-0.5 rounded text-gray-400 hover:text-white transition">유럽</button>
+            <button data-market="TSE" class="market-btn px-2 py-0.5 rounded text-gray-400 hover:text-white transition">일본</button>
+            <button data-market="SSE" class="market-btn px-2 py-0.5 rounded text-gray-400 hover:text-white transition">중국</button>
+            <button data-market="FX" class="market-btn px-2 py-0.5 rounded text-amber-300/80 hover:text-amber-200 transition">통화</button>
+            <button data-market="COMMODITY" class="market-btn px-2 py-0.5 rounded text-emerald-300/80 hover:text-emerald-200 transition">원자재</button>
+            <button data-market="AGRI" class="market-btn px-2 py-0.5 rounded text-lime-300/80 hover:text-lime-200 transition">🌾농산물</button>
+            <button data-market="CRYPTO" class="market-btn px-2 py-0.5 rounded text-orange-300/90 hover:text-orange-200 transition">🪙코인</button>
+          </div>
+          <span class="text-[11px] text-gray-400 shrink-0" id="stock-count-label">-</span>
+        </div>
+
+        <!-- Sector Filter (16 Sectors) -->
+        <div class="flex flex-wrap gap-1" id="sector-filter-group">
+          <button data-sector="ALL" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-slate-700 text-white">전체 업종</button>
+          <button data-sector="IT" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-card text-gray-400 hover:text-white">IT·반도체</button>
+          <button data-sector="AI" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-card text-gray-400 hover:text-white">AI·로봇</button>
+          <button data-sector="BIO" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-card text-gray-400 hover:text-white">바이오</button>
+          <button data-sector="AUTO" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-card text-gray-400 hover:text-white">자동차</button>
+          <button data-sector="ENERGY" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-card text-gray-400 hover:text-white">정유·에너지</button>
+          <button data-sector="CHEM" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-card text-gray-400 hover:text-white">화학·전지</button>
+          <button data-sector="STEEL" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-card text-gray-400 hover:text-white">철강·중공업</button>
+          <button data-sector="FIN" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-card text-gray-400 hover:text-white">금융</button>
+          <button data-sector="MEDIA" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-card text-gray-400 hover:text-white">미디어·엔터</button>
+          <button data-sector="CONSUMER" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-card text-gray-400 hover:text-white">생필품</button>
+          <button data-sector="INFRA" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-card text-gray-400 hover:text-white">공공인프라</button>
+          <button data-sector="RETAIL" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-card text-gray-400 hover:text-white">호텔·백화점</button>
+          <button data-sector="METAPHYSICS" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-violet-950/60 border border-violet-500/40 text-violet-300 hover:text-white">✨형이상물리</button>
+          <button data-sector="DATING_2D" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-pink-950/60 border border-pink-500/40 text-pink-300 hover:text-white">💘이차원 데이팅</button>
+          <button data-sector="INTERSTELLAR" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-cyan-950/60 border border-cyan-500/40 text-cyan-300 hover:text-white">🌌성간 물질</button>
+          <button data-sector="SUBSPACE_TRADE" class="sector-btn px-2 py-0.5 rounded text-[11px] font-medium bg-fuchsia-950/60 border border-fuchsia-500/40 text-fuchsia-300 hover:text-white">🌀아차원 무역</button>
+        </div>
+
+        <!-- Search -->
+        <input id="stock-search" type="text" placeholder="종목명 또는 티커 검색..." class="w-full bg-bg border border-border rounded-lg px-3 py-1.5 text-xs text-white placeholder-gray-500 focus:outline-none focus:border-indigo-500" />
+      </div>
+
+      <!-- Sector Cycle Status Mini Bar -->
+      <div class="px-3 py-1.5 bg-bg/60 border-b border-border flex items-center gap-2.5 overflow-x-auto whitespace-nowrap text-[11px] text-gray-400" id="sector-cycle-bar">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Stock List -->
+      <div id="stock-list" class="flex-1 min-h-0 overflow-y-auto divide-y divide-border/60">
+        <!-- Populated by JS -->
+      </div>
+    </section>
+
+    <!-- Center Column: Stock Detail, Chart, Order Panel, Memo -->
+    <section id="col-center" class="lg:col-span-8 xl:col-span-5 flex flex-col gap-4">
+      <!-- Selected Stock Header + Chart -->
+      <div class="bg-panel border border-border rounded-xl p-4 flex flex-col gap-3">
+        <div class="flex flex-wrap items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span id="detail-market-badge" class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-indigo-500/20 text-indigo-300">KOSPI</span>
+              <span id="detail-sector-badge" class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-slate-700 text-gray-300">IT·반도체</span>
+              <span id="detail-cycle-badge" class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/20 text-emerald-300">업황 호황</span>
+              <span id="detail-owner-badge" class="hidden px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-500/25 text-amber-300 border border-amber-500/40">👑 최대주주</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-bold text-white mt-1 flex items-center gap-2">
+              <span id="detail-name">삼선전자</span>
+              <span id="detail-ticker" class="text-xs font-normal text-gray-400">005930</span>
+              <button id="btn-toggle-fav" class="px-1.5 py-0.5 rounded bg-card hover:bg-slate-700 border border-border text-xs text-gray-400 hover:text-yellow-300 transition" title="관심종목 등록/해제">☆</button>
+            </h2>
+            <div id="detail-mcap-info" class="text-[11px] text-gray-400 mt-0.5 tabular-nums">시총 - · 발행 - · 내 지분 0.00%</div>
+          </div>
+
+          <div class="text-right">
+            <div id="detail-price" class="text-xl sm:text-2xl font-bold tabular-nums text-white">72,000원</div>
+            <div id="detail-change" class="text-xs sm:text-sm font-semibold tabular-nums text-gray-400">0원 (0.00%)</div>
+          </div>
+        </div>
+
+        <!-- Holding Summary for Selected Stock -->
+        <div class="grid grid-cols-3 gap-2 bg-bg/70 border border-border rounded-lg p-2.5 text-xs">
+          <div>
+            <span class="text-gray-400 block text-[11px]">보유 수량</span>
+            <span id="detail-hold-qty" class="font-semibold tabular-nums text-white">0주</span>
+          </div>
+          <div>
+            <span class="text-gray-400 block text-[11px]">평균 단가</span>
+            <span id="detail-hold-avg" class="font-semibold tabular-nums text-white">-</span>
+          </div>
+          <div class="text-right">
+            <span class="text-gray-400 block text-[11px]">평가 손익</span>
+            <span id="detail-hold-pnl" class="font-semibold tabular-nums text-gray-400">-</span>
+          </div>
+        </div>
+
+        <!-- Majority Owner Corporate & M&A Management Panel -->
+        <div id="owner-mgmt-panel" class="hidden bg-amber-950/25 border border-amber-500/40 rounded-lg p-3 space-y-2 text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="font-bold text-amber-300 flex items-center gap-1.5">
+              <span>👑 최대주주 경영·M&A</span>
+              <span id="corp-synergy-badge" class="px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-200 text-[10px]">시너지 +0%</span>
+            </div>
+            <div class="text-[11px] text-gray-300 tabular-nums">
+              기업계좌 <strong id="corp-cash-val" class="text-emerald-300">0원</strong> · 월매출 <strong id="corp-rev-val" class="text-white">0원</strong>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="btn-corp-dividend" class="px-2.5 py-1 rounded bg-emerald-600/80 hover:bg-emerald-500 text-white text-[11px] font-semibold transition">💰 특별배당 (계좌 50%)</button>
+            <button id="btn-corp-buyback" class="px-2.5 py-1 rounded bg-indigo-600/80 hover:bg-indigo-500 text-white text-[11px] font-semibold transition">🔥 자사주 소각 (계좌 40%)</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 pt-1 border-t border-amber-500/20">
+            <select id="ma-target-select" class="flex-1 min-w-[150px] bg-bg border border-border rounded px-2 py-1 text-[11px] text-white"></select>
+            <button id="btn-corp-ma" class="px-2.5 py-1 rounded bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-bold transition shrink-0">🤝 M&A 인수</button>
+          </div>
+        </div>
+
+        <!-- Fixed-Height Chart Container -->
+        <div class="relative h-56 sm:h-64 w-full">
+          <canvas id="price-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- Order Panel + Memo -->
+      <div class="bg-panel border border-border rounded-xl p-4 grid grid-cols-1 md:grid-cols-12 gap-4">
+        <!-- Trade Controls -->
+        <div class="md:col-span-7 flex flex-col gap-3">
+          <div class="flex items-center justify-between border-b border-border pb-2">
+            <div class="flex gap-1 bg-bg p-0.5 rounded-lg border border-border text-[11px] font-semibold">
+              <button id="tab-order-market" class="px-2.5 py-1 rounded-md bg-indigo-600 text-white transition">시장가</button>
+              <button id="tab-order-limit" class="px-2.5 py-1 rounded-md text-gray-400 hover:text-white transition">지정가</button>
+              <button id="tab-order-margin" class="px-2.5 py-1 rounded-md text-amber-300/90 hover:text-amber-200 transition">롱/숏</button>
+            </div>
+            <span class="text-xs text-gray-400">현금: <strong id="order-cash" class="text-white tabular-nums">10,000,000원</strong></span>
+          </div>
+
+          <!-- Limit Price Input (hidden in market mode) -->
+          <div id="limit-price-wrap" class="hidden">
+            <label class="text-[11px] text-gray-400 block mb-1">목표 체결가 (원화 환산 기준)</label>
+            <input id="input-limit-price" type="number" min="10" step="1" class="w-full bg-bg border border-border rounded-lg px-3 py-1.5 text-sm text-white tabular-nums focus:outline-none focus:border-indigo-500" />
+          </div>
+
+          <!-- Leverage & Margin Controls (shown in MARGIN mode) -->
+          <div id="margin-controls-wrap" class="hidden space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5 text-[11px] text-gray-400">
+              <span id="margin-liq-label">레버리지 배율 (손실 -90% 시 강제청산)</span>
+              <div class="flex flex-wrap gap-1" id="leverage-btn-group">
+                <button data-lev="2" class="lev-btn px-2 py-0.5 rounded bg-amber-600 text-white font-bold">2x</button>
+                <button data-lev="5" class="lev-btn px-2 py-0.5 rounded bg-card text-gray-300 border border-border font-bold">5x</button>
+                <button data-lev="10" class="lev-btn px-2 py-0.5 rounded bg-card text-gray-300 border border-border font-bold">10x</button>
+                <button data-lev="20" class="lev-btn px-2 py-0.5 rounded bg-card text-gray-300 border border-border font-bold">20x</button>
+                <button data-lev="100" class="lev-btn px-2 py-0.5 rounded bg-card text-gray-300 border border-border font-bold">100x</button>
+              </div>
+            </div>
+            <div class="space-y-1.5 text-[11px]">
+              <div class="flex items-center justify-between gap-2 bg-bg/60 border border-border rounded-lg px-2.5 py-1.5">
+                <span class="text-red-300 font-semibold shrink-0">🎯 자동 익절 (TP)</span>
+                <div class="flex flex-wrap gap-1" id="tp-btn-group">
+                  <button data-tp="0" class="tp-btn px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">없음</button>
+                  <button data-tp="50" class="tp-btn px-2 py-0.5 rounded bg-card text-gray-300 border border-border">+50%</button>
+                  <button data-tp="150" class="tp-btn px-2 py-0.5 rounded bg-card text-gray-300 border border-border">+150%</button>
+                  <button data-tp="300" class="tp-btn px-2 py-0.5 rounded bg-card text-gray-300 border border-border">+300%</button>
+                </div>
+              </div>
+              <div class="flex items-center justify-between gap-2 bg-bg/60 border border-border rounded-lg px-2.5 py-1.5">
+                <span class="text-blue-300 font-semibold shrink-0">🛡️ 자동 손절 (SL)</span>
+                <div class="flex flex-wrap gap-1" id="sl-btn-group">
+                  <button data-sl="0" class="sl-btn px-2 py-0.5 rounded bg-indigo-600 text-white font-bold">없음</button>
+                  <button data-sl="30" class="sl-btn px-2 py-0.5 rounded bg-card text-gray-300 border border-border">-30%</button>
+                  <button data-sl="50" class="sl-btn px-2 py-0.5 rounded bg-card text-gray-300 border border-border">-50%</button>
+                  <button data-sl="70" class="sl-btn px-2 py-0.5 rounded bg-card text-gray-300 border border-border">-70%</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quantity Input -->
+          <div>
+            <div class="flex justify-between text-[11px] text-gray-400 mb-1">
+              <span id="order-qty-label">주문 수량 (주)</span>
+              <span id="order-est-total" class="tabular-nums text-gray-300">예상 금액: 0원</span>
+            </div>
+            <div class="flex gap-2">
+              <input id="input-qty" type="number" min="1" value="1" class="w-full bg-bg border border-border rounded-lg px-3 py-1.5 text-sm text-white tabular-nums focus:outline-none focus:border-indigo-500" />
+            </div>
+            <div class="flex items-center justify-between mt-2 gap-1.5">
+              <div id="qty-basis-wrap" class="flex rounded bg-bg p-0.5 border border-border text-[10px] font-bold shrink-0">
+                <button type="button" data-qbasis="BUY" class="qty-basis-btn px-1.5 py-0.5 rounded bg-red-600/80 text-white transition">현금</button>
+                <button type="button" data-qbasis="SELL" class="qty-basis-btn px-1.5 py-0.5 rounded text-gray-400 hover:text-white transition">보유</button>
+              </div>
+              <div class="grid grid-cols-4 gap-1 flex-1">
+                <button data-pct="0.1" class="qty-pct-btn py-1 rounded bg-card hover:bg-slate-700 border border-border text-xs text-gray-300">10%</button>
+                <button data-pct="0.25" class="qty-pct-btn py-1 rounded bg-card hover:bg-slate-700 border border-border text-xs text-gray-300">25%</button>
+                <button data-pct="0.5" class="qty-pct-btn py-1 rounded bg-card hover:bg-slate-700 border border-border text-xs text-gray-300">50%</button>
+                <button data-pct="1" class="qty-pct-btn py-1 rounded bg-card hover:bg-slate-700 border border-border text-xs text-gray-300">최대</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Buy / Sell Buttons -->
+          <div class="grid grid-cols-2 gap-2 pt-1">
+            <button id="btn-buy" class="py-2.5 rounded-lg bg-red-600 hover:bg-red-500 active:scale-[0.98] text-white font-bold text-sm transition shadow-lg shadow-red-600/20">
+              매수하기
+            </button>
+            <button id="btn-sell" class="py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 active:scale-[0.98] text-white font-bold text-sm transition shadow-lg shadow-blue-600/20">
+              매도하기
+            </button>
+          </div>
+        </div>
+
+        <!-- Stock Memo Pad -->
+        <div class="md:col-span-5 flex flex-col border-t md:border-t-0 md:border-l border-border pt-3 md:pt-0 md:pl-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-xs font-semibold text-gray-300">📝 종목 투자 메모</span>
+            <span id="memo-saved-badge" class="text-[10px] text-emerald-400 opacity-0 transition-opacity">저장됨</span>
+          </div>
+          <textarea id="stock-memo" rows="5" placeholder="매수 근거, 목표가, 뉴스 체크사항을 기록하세요..." class="flex-1 w-full bg-bg border border-border rounded-lg p-2.5 text-xs text-gray-200 placeholder-gray-500 resize-none focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Portfolio, News Feed, Open Orders -->
+    <section id="col-right" class="mobile-col-hidden lg:col-span-12 xl:col-span-4 bg-panel border border-border rounded-xl flex flex-col overflow-hidden h-[calc(100vh-195px)] lg:h-[calc(100vh-145px)]">
+      <!-- Tabs (2x4 Grid) -->
+      <div class="grid grid-cols-4 border-b border-border text-[11px] font-bold bg-bg/60 shrink-0">
+        <button data-righttab="portfolio" class="right-tab-btn py-2 text-white border-b-2 border-b-indigo-500 bg-panel">포트폴리오</button>
+        <button data-righttab="news" class="right-tab-btn py-2 text-gray-400 hover:text-white border-b-2 border-b-transparent">뉴스 <span id="news-badge" class="px-1 rounded-full bg-red-500/20 text-red-300 text-[9px]">1</span></button>
+        <button data-righttab="notes" class="right-tab-btn py-2 text-purple-300/90 hover:text-purple-200 border-b-2 border-b-transparent">📒노트 <span id="notes-badge" class="px-1 rounded-full bg-purple-500/20 text-purple-300 text-[9px]">0</span></button>
+        <button data-righttab="orders" class="right-tab-btn py-2 text-gray-400 hover:text-white border-b-2 border-b-transparent">예약 <span id="orders-badge" class="px-1 rounded-full bg-slate-700 text-gray-300 text-[9px]">0</span></button>
+        <button data-righttab="realestate" class="right-tab-btn py-2 text-emerald-300/90 hover:text-emerald-200 border-b-2 border-b-transparent border-t border-t-slate-700/50">🏙️부동산</button>
+        <button data-righttab="bank" class="right-tab-btn py-2 text-sky-300/90 hover:text-sky-200 border-b-2 border-b-transparent border-t border-t-slate-700/50">🏦은행</button>
+        <button data-righttab="shop" class="right-tab-btn py-2 text-fuchsia-300/90 hover:text-fuchsia-200 border-b-2 border-b-transparent border-t border-t-slate-700/50">🛸상점 <span id="shop-badge" class="px-1 rounded-full bg-fuchsia-500/20 text-fuchsia-300 text-[9px]">0</span></button>
+        <button data-righttab="gamble" class="right-tab-btn py-2 text-amber-300/90 hover:text-amber-200 border-b-2 border-b-transparent border-t border-t-slate-700/50">🎰도박</button>
+      </div>
+
+      <!-- Tab Content: Portfolio -->
+      <div id="panel-portfolio" class="flex-1 overflow-y-auto p-3.5 space-y-3">
+        <div class="grid grid-cols-2 gap-2 bg-bg/70 border border-border rounded-lg p-3 text-xs">
+          <div>
+            <span class="text-gray-400 block text-[11px]">보유 현금</span>
+            <span id="pf-cash" class="font-bold text-white tabular-nums text-sm">10,000,000원</span>
+          </div>
+          <div class="text-right">
+            <span class="text-gray-400 block text-[11px]">주식 평가액</span>
+            <span id="pf-stock-val" class="font-bold text-white tabular-nums text-sm">0원</span>
+          </div>
+          <div class="col-span-2 pt-2 border-t border-border/60 flex justify-between items-center">
+            <span class="text-gray-400 text-[11px]">총 평가 손익</span>
+            <span id="pf-total-pnl" class="font-bold tabular-nums text-sm text-gray-400">0원 (0.00%)</span>
+          </div>
+          <div class="col-span-2 pt-2 border-t border-border/60 grid grid-cols-2 gap-2">
+            <div>
+              <span class="text-gray-400 block text-[10.5px]">🏦 예상 분기 배당 <span id="pf-div-dday" class="text-sky-300"></span></span>
+              <span id="pf-est-div" class="font-bold text-emerald-300 tabular-nums text-xs">+0원</span>
+            </div>
+            <div class="text-right">
+              <span class="text-gray-400 block text-[10.5px]">🏙️ 월간 월세(임대수익)</span>
+              <span id="pf-est-rent" class="font-bold text-emerald-300 tabular-nums text-xs">+0원/월</span>
+            </div>
+            <div class="col-span-2 flex justify-between items-center text-[10.5px] text-gray-400 pt-1 border-t border-border/40">
+              <span>📅 월 평균 예상 고정수익</span>
+              <strong id="pf-est-monthly-passive" class="text-amber-300 tabular-nums">+0원</strong>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-semibold text-amber-300/90">📈 롱/숏 레버리지 포지션 (<span id="pf-pos-count">0</span>)</h3>
+            <button id="btn-close-all-pos" class="px-2 py-0.5 rounded bg-card hover:bg-red-950/60 border border-border hover:border-red-500/40 text-[10.5px] text-gray-300 hover:text-red-300 transition disabled:opacity-35" disabled>일괄 청산</button>
+          </div>
+          <div id="pf-positions-list" class="space-y-2">
+            <p class="text-xs text-gray-500 text-center py-3">보유 중인 롱/숏 포지션이 없습니다.</p>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h3 class="text-xs font-semibold text-gray-400">보유 현물 종목</h3>
+            <button id="btn-sell-all-holdings" class="px-2 py-0.5 rounded bg-card hover:bg-blue-950/60 border border-border hover:border-blue-500/40 text-[10.5px] text-gray-300 hover:text-blue-300 transition disabled:opacity-35" disabled>전량 매도</button>
+          </div>
+          <div id="pf-holdings-list" class="space-y-2">
+            <p class="text-xs text-gray-500 text-center py-6">보유 중인 주식이 없습니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: News -->
+      <div id="panel-news" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
+        <!-- Oracle / Insider Preview Box -->
+        <div class="p-3 border-b border-border bg-purple-950/20 shrink-0 max-h-[215px] overflow-y-auto space-y-2">
+          <div class="flex items-center justify-between gap-1.5 flex-wrap">
+            <span class="text-xs font-bold text-purple-300">🔮 예지권 & 이벤트 조작</span>
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <button id="btn-mega-radar" class="px-2 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 active:scale-95 text-white text-[10.5px] font-bold transition shadow" title="예지권 4개를 소모해 향후 가장 가까운 메가 호재를 100% 포착합니다">
+                📡 메가 레이더 (4개)
+              </button>
+              <button id="btn-use-oracle" class="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-500 active:scale-95 text-white text-[10.5px] font-bold transition shadow">
+                예지권 1개 사용
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button id="btn-create-mega-pump" class="py-1 px-2 rounded-lg bg-red-600/85 hover:bg-red-500 active:scale-95 text-white text-[10.5px] font-bold transition shadow" title="예지권 10개로 현재 선택 종목에 다음 달 메가 폭등 공시를 직접 생성합니다">
+              💥 선택종목 메가폭등 (10개)
+            </button>
+            <button id="btn-create-mega-crash" class="py-1 px-2 rounded-lg bg-blue-600/85 hover:bg-blue-500 active:scale-95 text-white text-[10.5px] font-bold transition shadow" title="예지권 10개로 현재 선택 종목에 다음 달 대폭락 공시를 직접 생성합니다">
+              💣 선택종목 대폭락 (10개)
+            </button>
+          </div>
+          <div id="oracle-preview-box" class="text-xs text-gray-400 bg-bg/70 border border-purple-500/30 rounded-lg p-2.5">
+            예지권을 사용하면 다음 달(다음 턴) 발생할 공시 내용과 예상 등락 폭을 미리 확인할 수 있습니다.
+          </div>
+          <div id="mega-radar-box" class="hidden text-xs bg-amber-950/30 border border-amber-500/40 rounded-lg p-2.5 space-y-1"></div>
+        </div>
+        <div class="px-3.5 py-2 border-b border-border flex items-center justify-between gap-2 bg-bg/40 shrink-0">
+          <div class="flex gap-1 text-[11px] font-medium" id="news-filter-group">
+            <button data-nfilter="ALL" class="news-filter-btn px-2 py-0.5 rounded bg-indigo-600 text-white">전체 (최대 30건)</button>
+            <button data-nfilter="SPECIAL" class="news-filter-btn px-2 py-0.5 rounded bg-card text-gray-400 hover:text-white">💥메가·연쇄만</button>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] text-gray-400">
+            <button id="news-prev-page" class="px-1.5 py-0.5 rounded bg-card hover:bg-slate-700 border border-border disabled:opacity-40">◀</button>
+            <span id="news-page-label" class="tabular-nums">1/1</span>
+            <button id="news-next-page" class="px-1.5 py-0.5 rounded bg-card hover:bg-slate-700 border border-border disabled:opacity-40">▶</button>
+            <button id="btn-clear-news" class="ml-1 px-1.5 py-0.5 rounded bg-card hover:bg-red-950/60 border border-border hover:border-red-500/40 text-[10.5px] text-gray-300 hover:text-red-300 transition">전체 삭제</button>
+          </div>
+        </div>
+        <div class="flex-1 min-h-0 overflow-y-auto p-3.5 pb-6">
+          <div id="news-feed-list" class="space-y-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Oracle Notes -->
+      <div id="panel-notes" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div class="px-3.5 py-2.5 border-b border-border bg-purple-950/20 flex items-center justify-between gap-2 shrink-0">
+          <div>
+            <span class="text-xs font-bold text-purple-300">📒 저장된 예언 노트</span>
+            <span id="oracle-notes-count" class="ml-1.5 text-[11px] text-gray-400 tabular-nums">0 / 30</span>
+          </div>
+          <button id="btn-clear-oracle-notes" class="px-2 py-1 rounded bg-card hover:bg-red-950/60 border border-border hover:border-red-500/40 text-[11px] text-gray-300 hover:text-red-300 transition">
+            전체 삭제
+          </button>
+        </div>
+        <div class="flex-1 min-h-0 overflow-y-auto p-3.5 pb-6">
+          <div id="oracle-notes-list" class="space-y-2.5">
+            <p class="text-xs text-gray-500 text-center py-8">저장된 예언이 없습니다.<br/>뉴스 탭에서 예지권을 사용한 뒤 [📌 노트에 저장]을 눌러보세요. (최신 30개 보관)</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Open Limit Orders -->
+      <div id="panel-orders" class="hidden flex-1 overflow-y-auto p-3.5 space-y-2.5">
+        <div id="open-orders-list" class="space-y-2">
+          <p class="text-xs text-gray-500 text-center py-8">대기 중인 지정가 예약 주문이 없습니다.</p>
+        </div>
+      </div>
+
+      <!-- Tab Content: Real Estate (City / Farm / Mine) -->
+      <div id="panel-realestate" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div class="px-3 py-2 border-b border-border bg-emerald-950/20 shrink-0 space-y-1.5">
+          <div class="flex items-center justify-between text-xs gap-2 flex-wrap">
+            <span class="font-bold text-emerald-300">🏙️ 부동산·자원</span>
+            <div class="flex items-center gap-2 text-[11px]">
+              <span class="text-gray-400">자산 <strong id="re-total-val" class="text-white tabular-nums">0원</strong></span>
+              <span class="text-gray-500">·</span>
+              <span class="text-gray-400">월 <strong id="re-daily-rent" class="text-emerald-300 tabular-nums">+0원/월</strong></span>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-1 text-[11px] font-bold" id="re-subtab-group">
+            <button data-retab="CITY" class="re-subtab-btn py-1.5 rounded-lg bg-emerald-600 text-white transition">🏙️ 도시권</button>
+            <button data-retab="FARM" class="re-subtab-btn py-1.5 rounded-lg bg-card text-lime-300 hover:text-white border border-border transition">🌾 농장</button>
+            <button data-retab="MINE" class="re-subtab-btn py-1.5 rounded-lg bg-card text-amber-300 hover:text-white border border-border transition">⛏️ 광산</button>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <input id="re-search" type="text" placeholder="지역·농장·광물 검색..." class="flex-1 min-w-[110px] bg-bg border border-border rounded-lg px-2 py-1 text-[11px] text-white placeholder-gray-500 focus:outline-none focus:border-emerald-500" />
+            <div class="flex flex-wrap gap-1" id="re-batch-group">
+              <button data-rebatch="1" class="re-batch-btn px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-bold">100평</button>
+              <button data-rebatch="5" class="re-batch-btn px-1.5 py-0.5 rounded bg-card text-gray-300 border border-border text-[10px] font-bold">500평</button>
+              <button data-rebatch="10" class="re-batch-btn px-1.5 py-0.5 rounded bg-card text-gray-300 border border-border text-[10px] font-bold">1,000평</button>
+              <button data-rebatch="50" class="re-batch-btn px-1.5 py-0.5 rounded bg-card text-gray-300 border border-border text-[10px] font-bold">5,000평</button>
+              <button data-rebatch="MAX" class="re-batch-btn px-1.5 py-0.5 rounded bg-card text-amber-300 border border-border text-[10px] font-bold">최대</button>
+            </div>
+          </div>
+        </div>
+        <div class="flex-1 min-h-0 overflow-y-auto p-3 pb-6 space-y-2" id="realestate-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Tab Content: Bank (Loans & Dividends) -->
+      <div id="panel-bank" class="hidden flex-1 overflow-y-auto p-3.5 space-y-3.5">
+        <div class="bg-bg/80 border border-sky-500/30 rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-sky-300">🏦 중앙 신용·담보 대출</span>
+            <span class="text-[11px] text-gray-400">대출 금리: <strong id="bank-rate-label" class="text-amber-300">연 4.75%</strong></span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs bg-panel/70 border border-border rounded-lg p-2.5">
+            <div>
+              <span class="text-[10.5px] text-gray-400 block">현재 대출금</span>
+              <span id="bank-loan-amt" class="font-bold text-red-400 tabular-nums">0원</span>
+            </div>
+            <div class="text-right">
+              <span class="text-[10.5px] text-gray-400 block">추가 대출 가능 한도</span>
+              <span id="bank-loan-avail" class="font-bold text-emerald-300 tabular-nums">50,000,000원</span>
+            </div>
+          </div>
+          <div>
+            <label class="text-[10px] text-gray-400 block mb-1">대출 / 상환 금액 (원)</label>
+            <input id="input-loan-amt" type="number" min="1000000" step="1000000" value="10000000" class="w-full bg-panel border border-border rounded-lg px-3 py-1.5 text-xs text-white tabular-nums focus:outline-none focus:border-sky-500" />
+            <div class="grid grid-cols-4 gap-1.5 mt-1.5">
+              <button data-loan-preset="10000000" class="loan-preset-btn py-1 rounded bg-card hover:bg-slate-700 border border-border text-[10.5px] text-gray-300">1천만</button>
+              <button data-loan-preset="100000000" class="loan-preset-btn py-1 rounded bg-card hover:bg-slate-700 border border-border text-[10.5px] text-gray-300">1억</button>
+              <button data-loan-preset="1000000000" class="loan-preset-btn py-1 rounded bg-card hover:bg-slate-700 border border-border text-[10.5px] text-gray-300">10억</button>
+              <button data-loan-preset="MAX" class="loan-preset-btn py-1 rounded bg-sky-950/60 hover:bg-sky-900/60 border border-sky-500/40 text-[10.5px] text-sky-300 font-semibold">한도최대</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-borrow-loan" class="py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-bold transition">대출 실행</button>
+            <button id="btn-repay-loan" class="py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition">원금 상환</button>
+          </div>
+          <button id="btn-repay-all-loan" class="w-full py-1.5 rounded-lg bg-card hover:bg-slate-700 border border-border text-[11px] text-gray-300 font-semibold transition">보유 현금으로 전액 상환</button>
+        </div>
+
+        <div class="bg-bg/80 border border-border rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-amber-300">💰 분기 현물 배당금</span>
+            <span id="bank-div-countdown" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10.5px] font-bold">다음 분기배당 2개월 뒤</span>
+          </div>
+          <p class="text-[11px] text-gray-400 leading-relaxed">매 3개월마다 보유한 현물 주식의 업종별 배당금이 현금으로 입금됩니다. 각 종목 총 발행 수량의 <strong>51% 이상</strong>을 매집해 <strong>👑 최대주주</strong>에 등극하면 배당금이 <strong>2배</strong>가 됩니다.</p>
+          <div class="flex items-center justify-between text-xs pt-1 border-t border-border/60">
+            <span class="text-gray-400">예상 분기 배당액</span>
+            <span id="bank-est-dividend" class="font-bold text-emerald-300 tabular-nums">0원</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Luxury & Sci-Fi Lifestyle Shop -->
+      <div id="panel-shop" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div class="p-3 border-b border-border bg-fuchsia-950/20 shrink-0 space-y-2">
+          <div class="flex items-center justify-between text-xs gap-2 flex-wrap">
+            <span class="font-bold text-fuchsia-300">🛸 초호화 라이프스타일 상점</span>
+            <span class="text-gray-400 text-[11px]">보유: <strong id="shop-owned-count" class="text-white">버프 0/9 · 우주 0/16 · 게이트 0/16</strong></span>
+          </div>
+          <div id="flex-stats-bar" class="grid grid-cols-2 sm:grid-cols-4 gap-1.5 text-[10.5px] bg-bg/70 border border-fuchsia-500/25 rounded-lg px-2.5 py-1.5">
+            <div><span class="text-gray-400">🧬 나이</span> <strong id="flex-bio-age" class="text-emerald-300 tabular-nums">30세</strong></div>
+            <div><span class="text-gray-400">🚀 우주</span> <strong id="flex-cosmic-stage" class="text-sky-300 tabular-nums">0/16단계</strong></div>
+            <div><span class="text-gray-400">⚔️ 헌터</span> <strong id="flex-gate-stage" class="text-rose-300 tabular-nums">0/16단계</strong></div>
+            <div class="sm:text-right"><span class="text-gray-400">💸 플렉스</span> <strong id="flex-total-spent" class="text-amber-300 tabular-nums">0원</strong></div>
+          </div>
+          <div class="grid grid-cols-3 sm:grid-cols-5 gap-1 text-[10px] font-bold">
+            <button data-shoptab="BUFFS" class="shop-subtab-btn py-1.5 rounded-lg bg-fuchsia-600 text-white transition">✨ 고유·특별</button>
+            <button data-shoptab="NIGHT" class="shop-subtab-btn py-1.5 rounded-lg bg-card text-pink-300 hover:text-white border border-border transition">💋 유흥·향락</button>
+            <button data-shoptab="FLEX" class="shop-subtab-btn py-1.5 rounded-lg bg-card text-amber-300 hover:text-white border border-border transition">💎 명품·수집</button>
+            <button data-shoptab="COSMIC" class="shop-subtab-btn py-1.5 rounded-lg bg-card text-sky-300 hover:text-white border border-border transition">🚀 우주 정복</button>
+            <button data-shoptab="GATE" class="shop-subtab-btn py-1.5 rounded-lg bg-card text-rose-300 hover:text-white border border-border transition">⚔️ 게이트·헌터</button>
+          </div>
+        </div>
+        <div class="flex-1 min-h-0 overflow-y-auto p-3 pb-6 space-y-2" id="shop-items-list">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Tab Content: Gamble & Lucky Gacha -->
+      <div id="panel-gamble" class="hidden flex-1 min-h-0 flex flex-col overflow-hidden">
+        <div class="p-3 border-b border-border bg-amber-950/20 shrink-0 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-amber-300">🎰 VIP 엔터테인먼트·도파민 센터</span>
+            <span class="text-gray-400 text-[11px]">보유: <strong id="gamble-cash" class="text-white tabular-nums">10,000,000원</strong></span>
+          </div>
+          <div class="grid grid-cols-2 gap-1.5 text-[11px] font-bold">
+            <button data-gambletab="DICE" class="gamble-subtab-btn py-1.5 rounded-lg bg-amber-600 text-white transition">🎲 주사위·로또</button>
+            <button data-gambletab="GACHA" class="gamble-subtab-btn py-1.5 rounded-lg bg-card text-fuchsia-300 hover:text-white border border-border transition">🎁 럭키 가챠</button>
+          </div>
+        </div>
+        <div class="flex-1 min-h-0 overflow-y-auto p-3.5 pb-6 space-y-4">
+          <div id="gamble-view-dice" class="space-y-4">
+        <!-- Bet Amount Control (Max 10억) -->
+        <div class="bg-bg/80 border border-border rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-amber-300">💰 베팅 금액 (최대 10억)</span>
+            <span class="text-gray-400 text-[11px]">주사위·로또 전용</span>
+          </div>
+          <input id="input-bet-amount" type="number" min="10000" max="1000000000" step="100000" value="1000000" class="w-full bg-panel border border-border rounded-lg px-3 py-1.5 text-sm text-white tabular-nums focus:outline-none focus:border-amber-500" />
+          <div class="grid grid-cols-4 gap-1.5">
+            <button data-bet="1000000" class="quick-bet-btn py-1 rounded bg-card hover:bg-slate-700 border border-border text-[11px] text-gray-300">100만</button>
+            <button data-bet="10000000" class="quick-bet-btn py-1 rounded bg-card hover:bg-slate-700 border border-border text-[11px] text-gray-300">1천만</button>
+            <button data-bet="100000000" class="quick-bet-btn py-1 rounded bg-card hover:bg-slate-700 border border-border text-[11px] text-gray-300">1억</button>
+            <button data-bet="1000000000" class="quick-bet-btn py-1 rounded bg-amber-950/60 hover:bg-amber-900/60 border border-amber-500/40 text-[11px] text-amber-300 font-semibold">최대 10억</button>
+          </div>
+        </div>
+
+        <!-- 1. Dice Game -->
+        <div class="bg-bg/80 border border-border rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-white">🎲 주사위 베팅</h3>
+            <span id="dice-result-badge" class="text-xs font-bold text-gray-400">결과 대기중</span>
+          </div>
+          <div class="flex items-center justify-center py-2">
+            <div id="dice-face" class="w-14 h-14 rounded-2xl bg-card border-2 border-amber-500/40 flex items-center justify-center text-3xl shadow-inner">
+              🎲
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-dice-odd" class="py-2 rounded-lg bg-red-600/80 hover:bg-red-500 text-white text-xs font-bold transition active:scale-95">홀수 (1·3·5) · 1.9배</button>
+            <button id="btn-dice-even" class="py-2 rounded-lg bg-blue-600/80 hover:bg-blue-500 text-white text-xs font-bold transition active:scale-95">짝수 (2·4·6) · 1.9배</button>
+          </div>
+          <div class="pt-1">
+            <span class="text-[11px] text-gray-400 block mb-1.5">정확한 눈 맞추기 (당첨 시 5.5배)</span>
+            <div class="grid grid-cols-6 gap-1">
+              <button data-dicenum="1" class="dice-num-btn py-1.5 rounded bg-card hover:bg-amber-600 hover:text-white border border-border text-xs font-bold text-gray-200 transition">1</button>
+              <button data-dicenum="2" class="dice-num-btn py-1.5 rounded bg-card hover:bg-amber-600 hover:text-white border border-border text-xs font-bold text-gray-200 transition">2</button>
+              <button data-dicenum="3" class="dice-num-btn py-1.5 rounded bg-card hover:bg-amber-600 hover:text-white border border-border text-xs font-bold text-gray-200 transition">3</button>
+              <button data-dicenum="4" class="dice-num-btn py-1.5 rounded bg-card hover:bg-amber-600 hover:text-white border border-border text-xs font-bold text-gray-200 transition">4</button>
+              <button data-dicenum="5" class="dice-num-btn py-1.5 rounded bg-card hover:bg-amber-600 hover:text-white border border-border text-xs font-bold text-gray-200 transition">5</button>
+              <button data-dicenum="6" class="dice-num-btn py-1.5 rounded bg-card hover:bg-amber-600 hover:text-white border border-border text-xs font-bold text-gray-200 transition">6</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Lotto 6/45 -->
+        <div class="bg-bg/80 border border-border rounded-xl p-3 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-xs sm:text-sm font-bold text-white">🎫 미니 로또 6/45</h3>
+            <button id="btn-lotto-auto" class="px-2 py-0.5 rounded bg-indigo-600/80 hover:bg-indigo-500 text-white text-[11px] font-semibold transition">자동 6개</button>
+          </div>
+          <p class="text-[11px] text-gray-400">2개(1.5배) · 3개(3배) · 4개(10배) · 5개(50배) · 6개(500배)</p>
+          <div id="lotto-grid" class="grid grid-cols-9 gap-1">
+            <!-- 1~45 buttons populated by JS -->
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1">
+            <span class="text-gray-400">선택: <strong id="lotto-picked-label" class="text-amber-300">없음 (0/6)</strong></span>
+            <button id="btn-lotto-play" class="px-3.5 py-1.5 rounded-lg bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-bold text-xs shadow transition active:scale-95">추첨하기</button>
+          </div>
+          <div id="lotto-result-box" class="hidden bg-panel border border-border rounded-lg p-2.5 text-xs space-y-1">
+            <!-- Populated after draw -->
+          </div>
+        </div>
+          </div>
+
+          <!-- Sub-view 2: Mystery Gacha -->
+          <div id="gamble-view-gacha" class="hidden space-y-3">
+            <div class="bg-bg/80 border border-fuchsia-500/35 rounded-xl p-3 space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-fuchsia-300">🏆 전설 훈장 도감</span>
+                <span id="gacha-medal-count" class="text-amber-300 font-bold tabular-nums">0 / 6 수집</span>
+              </div>
+              <div id="gacha-medals-grid" class="grid grid-cols-3 gap-1.5 text-[10px]"></div>
+            </div>
+
+            <div id="gacha-tiers-list" class="space-y-2"></div>
+
+            <div class="bg-bg/80 border border-border rounded-xl p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-gray-300">📜 최근 가챠 결과</span>
+                <span class="text-[10.5px] text-gray-500">최신 12건</span>
+              </div>
+              <div id="gacha-result-log" class="space-y-1 text-[11px] text-gray-400">
+                <p class="text-center py-3 text-gray-500">아직 뽑기 기록이 없습니다.</p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- iPhone / Mobile Bottom App Navigation Bar -->
+  <nav id="mobile-nav-bar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-panel/95 backdrop-blur-md border-t border-border px-1.5 pt-1 ios-bottom-safe">
+    <div class="grid grid-cols-6 gap-0.5 text-[10px] font-bold">
+      <button data-mtab="LEFT" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-gray-400">
+        <span class="text-sm leading-none mb-0.5">📊</span><span>종목</span>
+      </button>
+      <button data-mtab="CENTER" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-indigo-400 bg-indigo-500/15">
+        <span class="text-sm leading-none mb-0.5">📈</span><span>매매</span>
+      </button>
+      <button data-mtab="PORTFOLIO" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-gray-400">
+        <span class="text-sm leading-none mb-0.5">💼</span><span>자산</span>
+      </button>
+      <button data-mtab="REALESTATE" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-gray-400">
+        <span class="text-sm leading-none mb-0.5">🏙️</span><span>부동산</span>
+      </button>
+      <button data-mtab="SHOP" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-gray-400">
+        <span class="text-sm leading-none mb-0.5">🛸</span><span>상점</span>
+      </button>
+      <button data-mtab="NEWS" class="mobile-nav-btn flex flex-col items-center justify-center py-1 rounded-lg text-gray-400">
+        <span class="text-sm leading-none mb-0.5">📰</span><span>뉴스</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal: Reset / Settlement -->
+  <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-panel border border-border rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modal-title" class="text-lg font-bold text-white">회차 결산 및 초기화</h3>
+        <button id="modal-close" class="text-gray-400 hover:text-white text-sm">✕</button>
+      </div>
+      <div id="modal-body" class="text-sm text-gray-300 space-y-2">
+        <!-- Populated by JS -->
+      </div>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="modal-cancel" class="px-4 py-2 rounded-lg bg-card hover:bg-slate-700 text-gray-300 text-sm font-medium">계속 플레이</button>
+        <button id="modal-confirm-reset" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-500 text-white text-sm font-semibold">새 회차 시작</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+/* {{GAME_MODULES}} */
+  </script>
+</body>
+</html>
